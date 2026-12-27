@@ -1,0 +1,13 @@
+/game
+/upstream/
+/decompiled/
+/.smoke.*/
+**/bin/
+**/obj/
+__pycache__/
+*.pyc
+*.pyo
+/modules/Arms/.build.*/
+/modules/Gear/.build.*/
+/modules/Turrets/UFHI.Turrets.dll
+/integration-manifest.json
