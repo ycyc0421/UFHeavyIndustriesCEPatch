@@ -11,7 +11,9 @@ internal static class Startup
 {
     static Startup()
     {
-        new Harmony("rimdev.ufhi.ce17.gear").PatchAll(typeof(Startup).Assembly);
+        var harmony = new Harmony("rimdev.ufhi.ce17.gear");
+        harmony.PatchAll(typeof(Startup).Assembly);
+        DragoonSweep.Install(harmony);
     }
 }
 

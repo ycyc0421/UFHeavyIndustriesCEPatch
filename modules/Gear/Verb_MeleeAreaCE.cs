@@ -1,5 +1,6 @@
 using System;
 using CombatExtended;
+using CombatExtended.Compatibility;
 using HarmonyLib;
 using RimWorld;
 using SRA;
@@ -19,9 +20,15 @@ namespace UFHI.Gear
         {
             // CE reads CurrentTarget for hit height, even when the hit is on a secondary pawn.
             var primary = currentTarget;
+            var originalTool = tool;
             try
             {
                 currentTarget = target;
+                // Other defs can bind a vanilla tool to a shared maneuver. CE reads
+                // ToolCE throughout enumeration and again on sharp deflection.
+                if (tool != null && ToolCE == null)
+                    tool = ConvertAreaTool(tool);
+
                 DamageWorker.DamageResult primaryHit = null;
                 foreach (var hit in DamageInfosToApply(target, isCrit))
                 {
@@ -40,9 +47,30 @@ namespace UFHI.Gear
             }
             finally
             {
+                tool = originalTool;
                 currentTarget = primary;
                 isCrit = false;
             }
+        }
+
+        private static ToolCE ConvertAreaTool(Tool source)
+        {
+            // Use CE's fallback penetration, retaining the vanilla fields its race
+            // converter omits. The registered verb and Def keep the original tool.
+            var converted = RaceUtil.ConvertTool(source);
+            converted.labelNoLocation = source.labelNoLocation;
+            converted.untranslatedLabel = source.untranslatedLabel;
+            converted.labelUsedInLogging = source.labelUsedInLogging;
+            converted.armorPenetration = source.armorPenetration;
+            converted.cooldownTime = source.cooldownTime;
+            converted.surpriseAttack = source.surpriseAttack;
+            converted.hediff = source.hediff;
+            converted.alwaysTreatAsWeapon = source.alwaysTreatAsWeapon;
+            converted.extraMeleeDamages = source.extraMeleeDamages;
+            converted.soundMeleeHit = source.soundMeleeHit;
+            converted.soundMeleeMiss = source.soundMeleeMiss;
+            converted.ensureLinkedBodyPartsGroupAlwaysUsable = source.ensureLinkedBodyPartsGroupAlwaysUsable;
+            return converted;
         }
 
         internal static DamageWorker.DamageResult ApplyHit(Verb_MeleeAttackCE verb, Thing victim, DamageInfo hit)

@@ -19,6 +19,7 @@ internal static class ShieldParry
         {
             ("KT_Pknife", "BulletTranquilizer") => false,
             ("KT_ChainSword", "Stun") => false,
+            ("UFC_Stunbaton", "Stun") => false,
             _ => true
         };
     }
