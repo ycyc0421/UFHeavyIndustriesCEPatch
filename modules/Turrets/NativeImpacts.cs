@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Reflection;
 using CombatExtended;
 using HarmonyLib;
 using RimWorld;
@@ -103,6 +105,28 @@ internal static class NativeImpacts
             thing is { Spawned: true } && thing is not Mineable)
             thing.Map.GetComponent<DangerTracker>().Notify_BulletAt(thing.Position,
                 props.beamDamageAmount * damageFactor);
+    }
+
+    // Keep SRA's chance and size rolls and its separate ground-fire branch.
+    [HarmonyTranspiler, HarmonyPatch(typeof(Verb_SRAShootBeam), "TryApplyBeamFire", new[] { typeof(Thing) })]
+    private static IEnumerable<CodeInstruction> BeamFire(IEnumerable<CodeInstruction> instructions,
+        MethodBase original)
+    {
+        var code = new List<CodeInstruction>(instructions);
+        var attach = SraCalls.RequireSingle(code, original, typeof(FireUtility), nameof(FireUtility.TryAttachFire),
+            typeof(Thing), typeof(float), typeof(Thing));
+        attach.operand = AccessTools.DeclaredMethod(typeof(NativeImpacts), nameof(AttachBeamFire));
+        return code;
+    }
+
+    private static void AttachBeamFire(Thing target, float fireSize, Thing caster)
+    {
+        // TakeDamage can despawn a pawn that still passes CanEverAttachFire.
+        // TryAttachFire attaches first, then spawns on the pawn's own Map.
+        if (caster?.def?.defName == "KT_Turret_Tachyon_Lances" &&
+            target is not { Spawned: true, Map: not null })
+            return;
+        target.TryAttachFire(fireSize, caster);
     }
 
     [HarmonyPrefix, HarmonyPatch(typeof(CompLaserADS), "ShootGroundTarget")]

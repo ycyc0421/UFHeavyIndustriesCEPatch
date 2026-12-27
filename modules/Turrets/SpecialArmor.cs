@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Reflection.Emit;
 using CombatExtended;
 using HarmonyLib;
@@ -150,37 +151,42 @@ internal static class Deflection
     }
 }
 
-[HarmonyPatch(typeof(DamageWorker_AddInjury_NoDamageFactor), "ApplyDamageToPart")]
+[HarmonyPatch(typeof(DamageWorker_AddInjury_NoDamageFactor), "ApplyDamageToPart",
+    new[] { typeof(DamageInfo), typeof(Pawn), typeof(DamageWorker.DamageResult) })]
 internal static class SpecialArmor
 {
     // SRA does not derive from DamageWorker_AddInjury. Branch around just the
     // vanilla armor call, leaving the original call available to other patches.
     // Both branches consume the same seven arguments and return one float.
     [HarmonyPriority(Priority.First)]
+    [HarmonyBefore("rimdev.ufhi.ce17.arms")]
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions,
-        ILGenerator generator)
+        ILGenerator generator, MethodBase original)
     {
-        var vanilla = AccessTools.Method(typeof(ArmorUtility), nameof(ArmorUtility.GetPostArmorDamage));
+        var code = new List<CodeInstruction>(instructions);
+        var vanilla = SraCalls.RequireSingle(code, original, typeof(ArmorUtility), nameof(ArmorUtility.GetPostArmorDamage),
+            typeof(Pawn), typeof(float), typeof(float), typeof(BodyPartRecord),
+            typeof(DamageDef).MakeByRefType(), typeof(bool).MakeByRefType(), typeof(bool).MakeByRefType());
         var useCE = AccessTools.Method(typeof(SpecialArmor), nameof(UseCE));
         var resolve = AccessTools.Method(typeof(SpecialArmor), nameof(Resolve));
-        foreach (CodeInstruction instruction in instructions)
+        foreach (CodeInstruction instruction in code)
         {
-            if (!instruction.Calls(vanilla))
+            if (instruction != vanilla)
             {
                 yield return instruction;
                 continue;
             }
 
-            Label original = generator.DefineLabel();
+            Label fallback = generator.DefineLabel();
             Label done = generator.DefineLabel();
             yield return new CodeInstruction(OpCodes.Ldarg_2).MoveLabelsFrom(instruction);
             yield return new CodeInstruction(OpCodes.Ldarg_1);
             yield return new CodeInstruction(OpCodes.Call, useCE);
-            yield return new CodeInstruction(OpCodes.Brfalse, original);
+            yield return new CodeInstruction(OpCodes.Brfalse, fallback);
             yield return new CodeInstruction(OpCodes.Ldarga_S, (byte)1);
             yield return new CodeInstruction(OpCodes.Call, resolve);
             yield return new CodeInstruction(OpCodes.Br, done);
-            yield return instruction.WithLabels(original);
+            yield return instruction.WithLabels(fallback);
             yield return new CodeInstruction(OpCodes.Nop).WithLabels(done);
         }
     }

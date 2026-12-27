@@ -3,9 +3,11 @@ import os
 from pathlib import Path
 import subprocess
 
+from check_sra import SRA, WORKSHOP, check_sra
+
+check_sra()
 here = Path(__file__).resolve().parent
 root = here.parents[1]
-workshop = Path.home() / ".local/share/Steam/steamapps/workshop/content/294100"
 sdks = subprocess.check_output(["dotnet", "--list-sdks"], text=True).splitlines()
 version, location = next(line.split(" [") for line in sdks if line.startswith("10."))
 compiler = Path(location.rstrip("]")) / version / "Roslyn/bincore/csc.dll"
@@ -20,8 +22,8 @@ references = [
 ] + [
     root / "upstream/CombatExtended/Assemblies/CombatExtended.dll",
     root / "upstream/UFHI/1.7/Assemblies/KT_Weapon_Adjustment.dll",
-    workshop / "2009463077/1.7/Assemblies/0Harmony.dll",
-    workshop / "3565275325/1.7/Assemblies/SRALib.dll",
+    WORKSHOP / "2009463077/1.7/Assemblies/0Harmony.dll",
+    SRA,
 ]
 output = root / "mod/Assemblies/UFHI.Turrets.dll"
 output.parent.mkdir(exist_ok=True)
