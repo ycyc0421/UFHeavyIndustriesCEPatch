@@ -8,6 +8,7 @@
 - `modules/Arms/` 包含五个 C# 文件、独立编译脚本和离线 XML 生成与检查脚本。运行时程序集为 `mod/Assemblies/UFHI.Arms.dll`，Harmony ID 为 `rimdev.ufhi.ce17.arms`。
 - 本体 24 件单兵武器中，23 件有 CE 弹匣，飞刀使用原生一次性投掷和回收。机体 13 个武器 Def，背包自卫炮 1 个。另含动力甲 120 mm 和 EMP 电浆炮、2 个机体发射技能、5 种空袭、轨道激光、2 个背包导弹技能、点防御及跳跃、冲刺固定撞击。桃木加特林随 `fxz.moelotlzombie.update` 增加 1 枪、1 弹匣和 1 弹体。
 - MG-142 按机枪处理，101% 步枪借用 ECT 制导类，巨镰由 Arms 处理机枪模式。战争践踏实际是先锋的 SRA 挂载射击。建筑炮塔、洲际炮、盾、近战工具和防具属性归其他模块。
+- 龙骑兵拓展 KindSeal.MobileDragoon 的 KTMD_Apparel_ShoulderCannon 使用 Proj_203mm。这枚弹单列，沿用 1.7 原生静态动词每次施放一发的行为。
 
 ### NativeArms 逐项核对
 
@@ -146,23 +147,56 @@ CE 的 IJobDriver_Tactical 会短路管理器内的检查，TryStartReload 也�
 6. 原生射击路径没有 CE 三维飞行、沿途压制、CE 瞄准与射击模式。CE 常规弹药面板会按伤害乘 0.4 估算爆炸钝穿，不能完整展示自定义爆炸、光束直击和追迹者第二模式。点防御扩展只覆盖原扫描时刻仍在飞行的 CE 高抛弹，短航程炮弹可能在两轮扫描之间落地。
 7. 超级驱逐舰的空降炮击、Odyssey 直接麻醉弹都缺少源弹体。DirectDeflection 在 CE GetDeflectDamageInfo 第一次读取穿甲数据时补入伤害 × 0.4 的钝穿，沿用 CE 对部分穿透的折算。直接麻醉弹限定无武器、无弹体、KT_Narcotic_gas、半径 6、伤害 2、穿甲 65。建筑麻醉迫击炮有源弹体，伤害 5。两种直接命中的识别依赖本版参数。转钝、背包固定撞击和 SRA 护甲桥依赖当前 IL 结构。Harmony 实际挂接、旧档读写、AI、换弹衔接、视觉与声音均待运行验证。
 
+## full17 收尾核对
+
+以下实测值来自修复前的既有记录，顺序为基线 / 当时的补丁。主版异常看首栈，复测与专项按 active.csv 的分组及行号回查，保留原 FAIL 和 BLOCKED。各组探针版本见[对账报告](../qa/runs/20261227-full17-close-jBtnCuGD/report.md)、[动作明细](../qa/runs/20261227-full17-close-jBtnCuGD/active.csv)、[复测异常](../qa/runs/20261227-full17-close-jBtnCuGD/exceptions.csv)和[主版首栈](../qa/runs/20261227T070032Z-matrix-merge-7gukzxwm/first-stacks.md)。
+
+**龙骑兵肩炮**　active.csv 第 415 行，两侧各尝试 4 次，充能 4 → 0，成功及发射均为 0。first-stacks.md 第 449 行记录 Verb_LaunchProjectile.TryCastShot 的强转失败。游戏 IL 中 UsedOnce 在 GenSpawn.Spawn 和强转之前。3569644276 的 Module_ShoulderCannon.xml 第 108、125、131 行依次指定 Verb_LaunchProjectileStatic、Proj_203mm 和 BaseIncendiaryProjectile_KTarmor。UFHI 的 KT_BaseWeapons.xml 第 3 行将该父项接到 BaseGrenadeProjectile。CE 的 Weapons_Grenades.xml 第 43、63 行把原生 Projectile_Explosive 改为 ProjectileCE_Explosive，并开启爆炸衰减。
+
+Projectiles.xml 给上述关联的子弹显式恢复 Projectile_Explosive 和原生 explosionDamageFalloff=false。沿用 35–150 格、强制偏移 1.5、4 格充能、每格 1 个 ComponentSpacer、装填 60 tick、Bomb 1500、半径 12 和原穿甲 2。独立武器 KTMD_203MM 使用 Bullet_KTMD_203MM。扫描本体、Odyssey、UFPC 和龙骑兵后，该手雷父链共找到本体四枚和肩炮一枚，另有已处理的巨弓箭继承 CE 改类的 BaseProjectileNeolithic。
+
+**肩炮复核 · 1.7.5041 rev1065**　2026-12-27 的 082211Z 批次中，两侧都记录 `Verse.Verb_LaunchProjectileStatic` 和 `burstXml=2 burstLive=1`。基线读到 CE 实体，4 次尝试均在强转处失败，充能 4 → 0。补丁侧读到 Verse.Projectile_Explosive，1 次尝试成功，发射 1 枚，产生 1 次半径 12 的 Bomb 爆炸，输入 1500/2，墙靶损失 300，充能 4 → 3。补丁侧的唯一错误来自判据要求两发、两次扣费、两爆，原始结果仍为 FAIL。[基线第 26732 行](../qa/runs/20261227T082211Z-matrix-run-jqkqo0io/batch-0001/baseline.log#L26732) · [补丁第 27465 行](../qa/runs/20261227T082211Z-matrix-run-jqkqo0io/batch-0001/patched.log#L27465) · [汇总第 34 行](../qa/runs/20261227T082211Z-matrix-run-jqkqo0io/results.csv#L34)
+
+拓展的中英文 KTMD_core.xml 称其为“双联 / Twin”，Module_ShoulderCannon.xml 声明 burstShotCount=2。游戏程序集中的 Verb.WarmupComplete 用 ShotsPerBurst 初始化 burstShotsLeft。Verb 的默认值为 1，Verb_LaunchProjectile 和 Verb_LaunchProjectileStatic 均继承此值。Verb_Shoot 才将该属性重写为 BurstShotCount。CE 的 Harmony_Verb_TryCastNextBurstShot 修改射击间隔读取和冷却前的生成状态检查。Arms 的弹仓入口限定 Verb_Shoot。两侧实测属性与原生调用链一致，按每次成功施放一发、一格充能验收。[属性取证](../qa/weapons/ProbeActions.cs#L141) · [当时的双发判据](../qa/weapons/ProbeResults.cs#L96) · [CE 补丁](../upstream/CE-source/Source/CombatExtended/Harmony/Harmony_Verb.cs#L28)
+
+**肩炮生成守卫**　3569644276 的 About/About.xml 第 5 行指定 `KindSeal.MobileDragoon`。生成器把 `MayRequire` 放在 PatchOperationSequence 的 operations/li 上。1.7 的 ModContentPack.LoadPatches 直接反序列化顶层 Operation，DirectXmlToObject.ListFromXml 才按包筛选列表项，缺包时空序列成功结束。装备与弹体各须唯一，装备父类须为 DMS_ModuleApparelAttachment，静态动词须直接指向该弹。另核对 UFHI 手雷父链和单一 Bomb 数据节点。已有自定义实体类、显式弹体数据类或不符的旧版结构时跳过。对匹配的定义分别补缺失的实体类和衰减，尊重子项已有值及 UFHI 中间父项的显式衰减。重复应用时新增字段数为零。MayRequire 验证包是否启用，XML 无法单独证明结构完全相同的唯一定义来自哪个包。[生成器](../modules/Arms/definitions.py) · [静态核对](../modules/Arms/check.py)
+
+**三种步行机践踏**　active.csv 第 76–78 行均为同一挂载，主版每侧每种各成功 2 发、2 爆，墙靶伤害为 0。first-stacks.md 第 156、186 行指向 TryCastNextBurstShot → PlayOneShotOnCamera。KT_World_Oneshots_Turrets.xml 第 141 行的 KTNONESOUND 只有音量 0 的地图子音效。Weapons.xml 仅移除 KT_Races_Mechanoid_vanguard.xml 第 885 行这个值的 soundCastTail。保留 soundCast、soundExplode、SRA explosionSound、1 tick 间隔及 onlyAntiHostile。四组来源的 122 个原始尾音节点中，另 121 个引用带 onCamera 子音效的 GunTail_Light、Medium 或 Heavy。
+
+**UFPC EMP 榴弹**　active.csv 第 396 行对应主版日志第 26423 / 27543 行，两侧均成功发射、爆炸各一次，targetHit=True、emp=True/True，记录 EMP/1/0.2。UFC_Weapons.xml 第 1121 行起的弹体基础伤害为 100，SRA 实际爆炸段省略 damageAmount，MultiExplosionProperties 默认值为 1。first-stacks.md 第 280、373 行的错误来自机械体 AI 选敌时 CE BoundsInjector 读取未缓存的 Lancer_east。保留上游实际段值及异常。专项中记录 3000 tick 的 UFPC 武器是小炮。
+
+**步行机 EMP**　active.csv 第 67–69 行和 exceptions.csv 第 10、15 行需分组看。retest 记录偏转与 BoundMap 异常。focus 远距及 supervised 近距两侧均发出一枚，登记 EMP/100/1，落点偏差 (−3,+8) 约 8.54 格，超出半径 8。默认机型的主靶眩晕仍缺证据，自动炮与加特林机型在主版两侧均命中并触发 EMP。沿用原散布、半径及北向轨迹。
+
+**轰炸机、支援舰与重型轨道弹幕**　下表来自 focus 的原始结果行。每列中的两数依次对应基线、补丁。登记弹数取 stagedShots，爆炸数取 blasts。
+
+| 入口 | 每侧发射 | 登记弹数 | 爆炸数 | focus 日志行 |
+|---|---:|---:|---:|---:|
+| 轰炸机首挂点 | 12 | 7 / 4 | 14 / 8 | 25282 / 27046 |
+| 支援舰首挂点 | 6 | 4 / 5 | 8 / 10 | 25295 / 27059 |
+| KT_Communication 重型弹幕 | 20 | 20 / 18 | 40 / 36 | 25402 / 27149 |
+| KT_Communication_tower 重型弹幕 | 20 | 17 / 19 | 34 / 38 | 25415 / 27162 |
+
+各组爆炸总数均为登记弹数的两倍。缺段样本首栈记录 ExplosionDamageThing → TakeDamage → Kill → Destroy。两种弹体独立定义，沿用 ThingDef.useHitPoints 默认 true。SRA.Projectile_MultiExplosive 在 Impact 和 Explode 入口检查 Destroyed，存活时按序执行 multiexplosions。轰炸弹是 250 物理段和 60 EMP，重型弹幕是 3000 物理段和 15 Stun，附带弹坑和器官效果。支援舰和通信塔此前在 retest 补丁侧有完整登记。现有记录无法逐枚确定伤害来源，保留易损性、散布、两段顺序和特效。
+
 ## 离线复核
 
-仓库根目录执行以下命令。编译器为 .NET 10 SDK Roslyn，显式枚举本模块的源文件和只读 DLL 引用。可用 RIMWORLD_WORKSHOP 指定含 2009463077 与 3565275325 的目录。
+QA 冻结期间在仓库根目录执行 `python3 -B modules/Arms/check.py --generated`，用内存生成的四份 XML 复核守卫、XPath 和程序集。上述 082211Z 记录来自冻结产物，新增守卫仅经离线核对。解除冻结后按以下顺序落盘并检查字节一致性。
 
 ```sh
+python3 -B modules/Arms/definitions.py --write
 python3 -B modules/Arms/check.py
-bash modules/Arms/build.sh
 ```
 
-修改 definitions.py 参数后用 `python3 -B modules/Arms/definitions.py --write` 更新本模块四份 XML。检查脚本对照生成结果、上游具名节点、CE 两处父类改写、弹药及子弹引用，使用 xmllint 校验 XPath，在内存模拟本模块的增改。ilspycmd 只读核验游戏发射与爆炸方法、NativeArms 处理类和背包原 DLL 的插入点。该检查依赖当前仓库中的 NativeArms XML 和 DLL，Arms 编译只引用上游及依赖。表中增改数依次对应通用弹药关、开。未执行游戏加载或完整模组排序。
+生成器只写内容有变化的 XML，本次预览差异仅在 Projectiles.xml 的肩炮分支。检查脚本对照生成结果、上游具名节点、CE 两处父类改写、弹药及子弹引用，使用 xmllint 校验 XPath，在内存模拟本模块的增改。ilspycmd 只读核验游戏连发、发射与爆炸方法、NativeArms 处理类和背包原 DLL 的插入点。该检查依赖当前仓库中的 NativeArms XML 和 DLL。若另有 C# 修改，解除冻结后可用 `bash modules/Arms/build.sh` 独立编译。该脚本以 .NET 10 SDK Roslyn 显式枚举本模块的源文件和只读 DLL 引用，可用 RIMWORLD_WORKSHOP 指定含 2009463077 与 3565275325 的目录。
+
+检查脚本按本地目录是否存在分别加入龙骑兵 3569644276、UFPC 3698316804 的有包分支，始终检查缺席分支。本次 Odyssey、桃木、通用弹药、龙骑兵、UFPC 五项交叉共 32 组。表中操作数依次对应通用弹药关、开，包含移除尾音。龙骑兵在每格另加 2 项及 1 枚肩炮弹，UFPC 增量为 0。本次只核对静态选择、字段及编译，实际加载顺序与运行结果待复测。
 
 | Odyssey | 桃木依赖 | 有效增改（关 / 开） | 单兵 | 挂载含背包 | 弹体 |
 |---|---|---:|---:|---:|---:|
-| 关 | 关 | 222 / 238 | 24 | 14 | 49 |
-| 关 | 开 | 231 / 247 | 25 | 14 | 50 |
-| 开 | 关 | 255 / 271 | 24 | 14 | 56 |
-| 开 | 开 | 264 / 280 | 25 | 14 | 57 |
+| 关 | 关 | 223 / 239 | 24 | 14 | 49 |
+| 关 | 开 | 232 / 248 | 25 | 14 | 50 |
+| 开 | 关 | 256 / 272 | 24 | 14 | 56 |
+| 开 | 开 | 265 / 281 | 25 | 14 | 57 |
 
 ## 独立验收场景（均未执行）
 
@@ -183,3 +217,5 @@ bash modules/Arms/build.sh
 13. **倍率复位**　以正常品质、装备倍率 1 测伤害 ×2、穿甲 ×0.5、半径 ×2，重复应用后恢复全 1。追迹者二模式应先为 800 / 77.5 / 42.5，再回到 400 / 155 / 85。WLL 每枚子弹应先为 50 伤、5 钝穿、半径 2，再回到 25 / 10 / 1。同期发射 KTLM，对照其自身倍率、共享 Def 和护盾扣能。
 14. **同刻拦截**　分别让背包接触、风灵照射完成、盾吸收先发生，再测盾返射和三者都错过。每组使用独立的 CE 高爆、带破片空爆和带二次爆炸弹。按弹 ID 记录接触、发射音、命中音、消息、能量、冷却、Vanish、Impact、实际爆炸和破片。成功销毁时目标只销毁一次，失锁导弹另计，弹头载荷应为零。返射核对同刻 Position 与 ExactPosition 所在格。
 15. **重武器补给**　按上表分别测试满仓加一发、空仓拾弹和增加携行能力后补满整匣。常规和通用模式分别关闭实物弹药，以空库存打空、装填、再射，核对 M-26 三发、WLL 四发、库存差值为零。用 CE 原迫击炮验证实物例外。
+16. **肩炮与践踏复测**　肩炮以 36 格新墙靶分别下达四次指令，逐次记录 burstXml、ShotsPerBurst、TryCastShot、弹体类型、落点与爆炸。每次成功施放应生成 1 枚 Verse.Projectile_Explosive，正常落地触发 1 次半径 12 的 Bomb，充能 4 → 3 → 2 → 1 → 0，再验装填。另查拓展缺席和同名冲突时补丁跳过。三种先锋各复跑墙靶并加同半径敌友活靶，分别验收尾音报错、两发两爆和仅敌对目标受伤。
+17. **EMP 与多爆复测**　在纹理缓存正常的环境复核 UFPC 榴弹和三种步行机，分别记录 CE 选敌异常、实际落点、主靶距离、EMP 输入与即时眩晕。沿用原种子并增加多组自然散布样本。轰炸机、支援舰首挂点及两个重型弹幕入口逐枚关联发射、受伤来源、销毁栈、Impact 和两段实际参数，单列在途损失及存活到 Impact 后的缺段，保留原完整性判据。
