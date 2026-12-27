@@ -83,8 +83,28 @@ REQUIRED_HOOKS = {
 }
 
 
-def check_hooks(record, patched):
+PROFILE_HOOKS = {
+    "rimdev.ufhi.ce17": [
+        ("UFHI.Turrets", "SRA.Verb_SRAShootBeam.TryApplyBeamFire", "NativeImpacts.BeamFire", "Verse.Thing"),
+    ],
+    "kindseal.ufpc": [
+        ("UFHI.Gear", "SRA.DamageWorker_AddInjury_NoDamageFactor.ApplyDamageToPart", "AreaArmor.Transpiler",
+         "Verse.DamageInfo,Verse.Pawn,Verse.DamageWorker+DamageResult"),
+    ],
+    "kindseal.mobiledragoon": [
+        ("UFHI.Gear", "Exosuit.Verb_MeleeSweep.DoSweep", "DragoonSweep.TagSector",
+         "Verse.LocalTargetInfo,Verse.DamageWorker+DamageResult&"),
+        ("UFHI.Gear", "CombatExtended.ArmorUtilityCE.GetDeflectDamageInfo", "DragoonSweep.SweepDeflection",
+         "Verse.DamageInfo,Verse.BodyPartRecord,System.Single&,System.Single&,System.Boolean"),
+        ("UFHI.Gear", "CombatExtended.Verb_MeleeAttackCE.DoParry", "DragoonSweep.Riposte",
+         "Verse.Pawn,Verse.Thing,System.Boolean,System.Boolean"),
+    ],
+}
+
+
+def check_hooks(record, patched, *, legacy=False):
     actual = Counter()
+    signatures = {}
     for line in record["markers"]:
         if not line.startswith("QA hook "):
             continue
@@ -92,11 +112,25 @@ def check_hooks(record, patched):
         require(owner == "rimdev.ufhi.ce17." + assembly.split(".")[-1].lower(), "wrong owner " + line)
         if original.endswith(".TryCastShot") and signature:
             require(signature == ["args=()"], "wrong shot overload " + line)
-        actual[assembly, kind, original, via.removeprefix("via=")] += 1
+        key = assembly, kind, original, via.removeprefix("via=")
+        actual[key] += 1
+        signatures[key] = signature
     if not patched:
         require(not actual, "product hooks in baseline")
         return
     counts = record["required_hooks"] = {}
+    if not legacy:
+        packages = record.get("packages", record.get("expected_packages", ()))
+        for package, targets in PROFILE_HOOKS.items():
+            for assembly, original, method, args in targets:
+                key = assembly, "transpiler", original, assembly + "." + method
+                registrations = sum(n for k, n in actual.items() if k[-1] == key[-1])
+                if package != "rimdev.ufhi.ce17" and package not in packages:
+                    require(not registrations, "unexpected optional hook " + method)
+                    continue
+                counts[" ".join(key)] = actual[key]
+                require(registrations == actual[key] and signatures.get(key) == [f"args=({args})"],
+                        "missing or wrong Harmony target/signature " + method)
     for assembly, expectations in REQUIRED_HOOKS.items():
         for kind, original, patch_method in expectations:
             key = (assembly, kind, original, assembly + "." + patch_method)

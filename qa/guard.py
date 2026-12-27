@@ -61,12 +61,17 @@ def identify(comm, argv, exe=""):
         return "game"
     if comm.lower() in ("compare.sh", "smoke.sh"):
         return "test"
-    for word in [exe, *argv]:
+    for index, word in enumerate([exe, *argv]):
         name = word.replace("\\", "/").removesuffix(" (deleted)")
         if "\n" in name:
             continue
         if GAME.fullmatch(name.rsplit("/", 1)[-1]):
             return "game"
+        if name.endswith("qa/run.py") and index > 0:
+            args = argv[index:]
+            if args == ["status"] or (args[:1] == ["matrix"] and args[1:2] in
+                                      (["list"], ["plan"], ["analyze"], ["merge"])):
+                continue
         if TEST.search(name) or name.removeprefix("./") in ("compare.sh", "smoke.sh", "check_lasers.py"):
             return "test"
     return None
@@ -133,6 +138,21 @@ def setup():
 
 def children(pid):
     return (Path("/proc") / str(pid) / "task" / str(pid) / "children").read_text().split()
+
+
+def check_external(fd):
+    """While our own sandbox is visible, reject any other game or test tree."""
+    verify_lock(fd)
+    for hit in conflicts():
+        pid = hit["pid"]
+        try:
+            while pid > 1 and pid != os.getpid():
+                status = Path(f"/proc/{pid}/status").read_text(errors="replace")
+                pid = int(re.search(r"(?m)^PPid:\s*(\d+)", status)[1])
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+        if pid != os.getpid():
+            raise Busy(f"external process during matrix: {hit}")
 
 
 def track_clr(pid, record):
@@ -217,6 +237,8 @@ def supervise(fd, command, output, seconds, record, *, env=None, ready=None):
                     raise RuntimeError("RSS limit")
                 if "game_command" in record:
                     track_game(proc.pid, record)
+                    if "matrix_batch" in record:
+                        check_external(fd)
                     if os.fstat(stream.fileno()).st_size >= MAX_FILE:
                         raise RuntimeError("console limit")
                 if ready and ready():

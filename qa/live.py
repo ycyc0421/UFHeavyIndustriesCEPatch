@@ -54,7 +54,7 @@ def references(map_test, mods=MODS, game=GAME):
     return refs
 
 
-def build(fd, temp, out, map_test, report, frozen=None, mods=MODS, game=GAME):
+def build(fd, temp, out, map_test, report, frozen=None, mods=MODS, game=GAME, *, sources=None):
     probe = temp / "probe"
     (probe / "About").mkdir(parents=True)
     (probe / "Assemblies").mkdir()
@@ -62,7 +62,8 @@ def build(fd, temp, out, map_test, report, frozen=None, mods=MODS, game=GAME):
         "<ModMetaData><name>UFHI isolated QA</name><author>QA</author>"
         "<packageId>rimdev.ufhi.test</packageId><supportedVersions><li>1.7</li>"
         "</supportedVersions><loadAfter><li>rimdev.ufhi.ce17</li></loadAfter></ModMetaData>")
-    sources = LOAD_SOURCES + MAP_SOURCES if map_test else LOAD_SOURCES
+    if sources is None:
+        sources = LOAD_SOURCES + MAP_SOURCES if map_test else LOAD_SOURCES
     refs = references(map_test, mods, game)
     for src in [*sources, QA / "targets.txt"]:
         if frozen:
@@ -127,6 +128,9 @@ for root in roots:
         raise SystemExit("writable input " + root)
 if os.listdir("/work/save") != ["Config"]:
     raise SystemExit("unexpected save contents")
+rows = os.environ.get("UFHI_MATRIX_ROWS")
+if rows and (not os.path.isfile(rows) or not os.statvfs(rows).f_flag & os.ST_RDONLY):
+    raise SystemExit("missing or writable matrix input")
 limit = resource.getrlimit(resource.RLIMIT_FSIZE)[1]
 resource.setrlimit(resource.RLIMIT_FSIZE, (limit, limit))
 print("QA game file limit", limit, flush=True)
@@ -175,35 +179,52 @@ def runtime(record, mods, patched):
             ["QA packages " + ",".join(record["packages"])], "unexpected runtime mod list")
 
 
-def stage(fd, temp, out, name, mods, version, mode, record, release):
+def mounted_inputs(fd, work, name, mods, version, ammo, record, matrix_rows):
+    record["packages"] = configure(work, mods, version, ammo)
+    require(("rimdev.ufhi.ce17" in record["packages"]) == (name == "patched"), "mod order")
+    cmd = sandbox(fd) + ["--bind", work, "/work", "--ro-bind", GAME.resolve(strict=True),
+                         "/game", "--tmpfs", "/game/Mods"]
+    mounts = list(mods)
+    if matrix_rows is not None:
+        require(record["packages"] == record["expected_packages"], "matrix mod order")
+        # Preserve the manifest's mod4 slot. Active package order is set by configure.
+        mounts.insert(4, mounts.pop(-2 if name == "patched" else -1))
+        cmd.extend(["--ro-bind", matrix_rows, "/matrix.tsv", "--setenv", "UFHI_MATRIX_ROWS", "/matrix.tsv"])
+    for index, folder in enumerate(mounts):
+        cmd.extend(["--ro-bind", folder.resolve(strict=True), f"/game/Mods/mod{index}"])
+    cmd.extend(["--remount-ro", "/game/Mods", "--chdir", "/game", "/usr/bin/python3",
+                "-I", "-B", "-c", VERIFY_MOUNTS, str(len(mods))])
+    return cmd
+
+
+def stage(fd, temp, out, name, mods, version, mode, record, release, *, matrix_rows=None):
     authorize(release)
+    matrix = mode == "matrix"
+    require(matrix == (matrix_rows is not None) and matrix == (release == "matrix"), "wrong probe mode")
     map_test = mode != "load"
-    ammo = mode != "map-off"
+    ammo = record["ammo"] == "on" if matrix else mode != "map-off"
     with TemporaryDirectory(dir=temp, prefix=name) as directory:
         work = Path(directory)
         log = work / PLAYER
-        record["packages"] = configure(work, mods, version, ammo)
-        require(("rimdev.ufhi.ce17" in record["packages"]) == (name == "patched"), "mod order")
-        cmd = sandbox(fd) + ["--bind", work, "/work", "--ro-bind", GAME.resolve(strict=True),
-                             "/game", "--tmpfs", "/game/Mods"]
-        for index, folder in enumerate(mods):
-            cmd.extend(["--ro-bind", folder.resolve(strict=True), f"/game/Mods/mod{index}"])
+        cmd = mounted_inputs(fd, work, name, mods, version, ammo, record, matrix_rows)
         game = record["game_command"] = ["./RimWorld", "-headless", "-savedatafolder=/work/save"]
         record["game_file_limit_bytes"] = GAME_FILE
         if map_test:
             game.append("-quicktest")
-        cmd.extend(["--remount-ro", "/game/Mods", "--chdir", "/game", "/usr/bin/python3",
-                    "-I", "-B", "-c", VERIFY_MOUNTS, str(len(mods)), *game])
+        cmd.extend(game)
         tokens = [CE, UF, "QA complete", "UFHI active=", "QA runtime complete"]
         if map_test:
             tokens.append("QA cases complete")
+        if matrix:
+            tokens = ["QA runtime complete", "QA matrix complete"]
         complete_at = None
 
         def ready():
             nonlocal complete_at
             data = read_log(work, log)
-            tool_done = not map_test or "UFHI map complete" in data or "UFHI probe error" in data
-            if not (tool_done and all(t in data for t in tokens)) and "QA failed runtime" not in data:
+            tool_done = matrix or not map_test or "UFHI map complete" in data or "UFHI probe error" in data
+            failed = "QA failed runtime" in data or (matrix and "QA failed matrix" in data)
+            if not (tool_done and all(t in data for t in tokens)) and not failed:
                 return False
             if complete_at is None:
                 complete_at = time.monotonic()
@@ -211,7 +232,8 @@ def stage(fd, temp, out, name, mods, version, mode, record, release):
 
         console = out / f"{name}.console"
         try:
-            supervise(fd, cmd, console, 90 if map_test else 45, record, ready=ready)
+            seconds = 600 if matrix else (90 if map_test else 45)
+            supervise(fd, cmd, console, seconds, record, ready=ready)
         finally:
             data = read_log(work, log)
             (out / f"{name}.log").write_text(data)
@@ -219,7 +241,11 @@ def stage(fd, temp, out, name, mods, version, mode, record, release):
                                           if s.startswith("QA readonly ")), None) if console.exists() else None
             record["counts"] = {k: data.count(" " + k + " ") for k in ("ERROR", "FATAL", "WARNING", "WARN")}
             try:
-                inspect_log(data, name == "patched", map_test, record, ammo)
+                if matrix:
+                    import matrix_results
+                    matrix_results.inspect(data, record, console)
+                else:
+                    inspect_log(data, name == "patched", map_test, record, ammo)
             except Exception as exc:
                 record["assertion"] = str(exc)
             try:
@@ -234,7 +260,7 @@ def stage(fd, temp, out, name, mods, version, mode, record, release):
             raise MapFailure(record["assertion"])
         require("assertion" not in record and "runtime_assertion" not in record,
                 str([record[k] for k in ("assertion", "runtime_assertion") if k in record]))
-        if name == "baseline":
+        if name == "baseline" and not matrix:
             # Only the documented headless graphics errors are known baseline noise.
             unexpected = [s for s in record["errors"] if "graphicdata" not in s.lower()]
             require(not unexpected and not record["other_exceptions"],
