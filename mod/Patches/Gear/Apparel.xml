@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Keep native mass, layer definitions and coverage. -->
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Powerarmor" or defName="KT_Mugirl_powersuit"]/statBases/ArmorRating_Sharp</xpath>
+    <value>
+      <ArmorRating_Sharp>100</ArmorRating_Sharp>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Powerarmor" or defName="KT_Mugirl_powersuit"]/statBases/ArmorRating_Blunt</xpath>
+    <value>
+      <ArmorRating_Blunt>190</ArmorRating_Blunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Powerarmor" or defName="KT_Mugirl_powersuit"]/statBases</xpath>
+    <value>
+      <Bulk>85</Bulk>
+      <WornBulk>12</WornBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Powerarmor"]/equippedStatOffsets</xpath>
+    <value>
+      <CarryWeight>120</CarryWeight>
+      <CarryBulk>32</CarryBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="KT_Mugirl_powersuit"]/equippedStatOffsets</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/ThingDef[defName="KT_Mugirl_powersuit"]/equippedStatOffsets</xpath>
+      <value>
+        <CarryWeight>220</CarryWeight>
+        <CarryBulk>48</CarryBulk>
+      </value>
+    </match>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_helmet" or defName="KT_helmet_shark_teeth"]/statBases/ArmorRating_Sharp</xpath>
+    <value>
+      <ArmorRating_Sharp>90</ArmorRating_Sharp>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_helmet" or defName="KT_helmet_shark_teeth"]/statBases/ArmorRating_Blunt</xpath>
+    <value>
+      <ArmorRating_Blunt>165</ArmorRating_Blunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_helmet" or defName="KT_helmet_shark_teeth"]/statBases</xpath>
+    <value>
+      <Bulk>9</Bulk>
+      <WornBulk>1.5</WornBulk>
+    </value>
+  </Operation>
+
+  <!-- Both Star Defender helmets use FullHead upstream. -->
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_SK_Powerarmor" or defName="KT_SK_helmet" or defName="KT_SK_open_helmet"]/statBases/ArmorRating_Sharp</xpath>
+    <value>
+      <ArmorRating_Sharp>125</ArmorRating_Sharp>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_SK_Powerarmor" or defName="KT_SK_helmet" or defName="KT_SK_open_helmet"]/statBases/ArmorRating_Blunt</xpath>
+    <value>
+      <ArmorRating_Blunt>250</ArmorRating_Blunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SK_Powerarmor"]/statBases</xpath>
+    <value>
+      <Bulk>110</Bulk>
+      <WornBulk>15</WornBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SK_Powerarmor"]/equippedStatOffsets</xpath>
+    <value>
+      <CarryWeight>300</CarryWeight>
+      <CarryBulk>65</CarryBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SK_helmet" or defName="KT_SK_open_helmet"]/statBases</xpath>
+    <value>
+      <Bulk>12</Bulk>
+      <WornBulk>2</WornBulk>
+    </value>
+  </Operation>
+
+  <!-- Each group includes the always available uniform alongside optional race variants. -->
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Suit" or defName="KT_Ratkin" or defName="KT_MoeLotl" or defName="KT_Fox" or defName="KT_Milira" or defName="KT_Kiiro" or defName="KT_Wolfein"]/statBases/ArmorRating_Sharp</xpath>
+    <value>
+      <ArmorRating_Sharp>60</ArmorRating_Sharp>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Suit" or defName="KT_Ratkin" or defName="KT_MoeLotl" or defName="KT_Fox" or defName="KT_Milira" or defName="KT_Kiiro" or defName="KT_Wolfein"]/statBases/ArmorRating_Blunt</xpath>
+    <value>
+      <ArmorRating_Blunt>110</ArmorRating_Blunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Suit" or defName="KT_Ratkin" or defName="KT_MoeLotl" or defName="KT_Fox" or defName="KT_Milira" or defName="KT_Kiiro" or defName="KT_Wolfein"]/statBases</xpath>
+    <value>
+      <Bulk>8</Bulk>
+      <WornBulk>2</WornBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Suit" or defName="KT_Ratkin" or defName="KT_MoeLotl" or defName="KT_Fox" or defName="KT_Milira" or defName="KT_Kiiro" or defName="KT_Wolfein"]/equippedStatOffsets</xpath>
+    <value>
+      <CarryWeight>30</CarryWeight>
+      <CarryBulk>10</CarryBulk>
+    </value>
+  </Operation>
+
+  <!-- Utility equipment without passive armor keeps its original effects. -->
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SAG"]/statBases</xpath>
+    <value>
+      <Bulk>0.5</Bulk>
+      <WornBulk>0.1</WornBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Boots"]/statBases</xpath>
+    <value>
+      <Bulk>3</Bulk>
+      <WornBulk>0.5</WornBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Ring"]/statBases</xpath>
+    <value>
+      <Bulk>0.1</Bulk>
+      <WornBulk>0.05</WornBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Ring"]/equippedStatOffsets</xpath>
+    <value>
+      <CarryWeight>45</CarryWeight>
+      <CarryBulk>30</CarryBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Backpack"]/statBases</xpath>
+    <value>
+      <Bulk>7</Bulk>
+      <WornBulk>2</WornBulk>
+    </value>
+  </Operation>
+
+  <!-- CE soft equipment floor. These accessories cover real body parts. -->
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SAG" or defName="KT_Boots" or defName="KT_Ring" or defName="KT_Backpack"]/statBases</xpath>
+    <value>
+      <ArmorRating_Sharp>0.01</ArmorRating_Sharp>
+      <ArmorRating_Blunt>0.01</ArmorRating_Blunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/ThingDef[defName="KT_SAG" or defName="KT_Boots" or defName="KT_Ring" or defName="KT_Backpack"]</xpath>
+    <value>
+      <li Class="CombatExtended.ApparelDefExtension">
+        <isSoftArmor>true</isSoftArmor>
+      </li>
+    </value>
+  </Operation>
+
+  <!-- SH-12 uses its own part groups and hit points in CE's apparel pass. -->
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_HeavyShield"]/statBases</xpath>
+    <value>
+      <Bulk>18</Bulk>
+      <WornBulk>5</WornBulk>
+      <ArmorRating_Sharp>60</ArmorRating_Sharp>
+      <ArmorRating_Blunt>110</ArmorRating_Blunt>
+      <ArmorRating_Heat>1</ArmorRating_Heat>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationRemove">
+    <xpath>Defs/ThingDef[defName="KT_HeavyShield"]/equippedStatOffsets/*[self::ArmorRating_Sharp or self::ArmorRating_Blunt or self::ArmorRating_Heat]</xpath>
+  </Operation>
+
+  <!-- Human Waist has zero hit coverage. Retain the original slot and panel ratings. -->
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="TurbojetBackpack" or defName="TurbojetBackpack_Armed" or defName="TurbojetBackpack_kindseal"]/statBases/ArmorRating_Sharp</xpath>
+    <value>
+      <ArmorRating_Sharp>60</ArmorRating_Sharp>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="TurbojetBackpack" or defName="TurbojetBackpack_Armed" or defName="TurbojetBackpack_kindseal"]/statBases/ArmorRating_Blunt</xpath>
+    <value>
+      <ArmorRating_Blunt>110</ArmorRating_Blunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="TurbojetBackpack"]/statBases</xpath>
+    <value>
+      <Bulk>45</Bulk>
+      <WornBulk>8</WornBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="TurbojetBackpack"]/equippedStatOffsets</xpath>
+    <value>
+      <CarryWeight>100</CarryWeight>
+      <CarryBulk>18</CarryBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="TurbojetBackpack_Armed"]/statBases</xpath>
+    <value>
+      <Bulk>75</Bulk>
+      <WornBulk>12</WornBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="TurbojetBackpack_Armed"]/equippedStatOffsets</xpath>
+    <value>
+      <CarryWeight>90</CarryWeight>
+      <CarryBulk>16</CarryBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="TurbojetBackpack_kindseal"]/statBases</xpath>
+    <value>
+      <Bulk>100</Bulk>
+      <WornBulk>15</WornBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="TurbojetBackpack_kindseal"]/equippedStatOffsets</xpath>
+    <value>
+      <CarryWeight>150</CarryWeight>
+      <CarryBulk>25</CarryBulk>
+    </value>
+  </Operation>
+
+  <!-- CE applies these offsets before the skill factors and post-process curves. -->
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[@Name="KT_BaseMakeableArmor"]/equippedStatOffsets/ShootingAccuracyPawn</xpath>
+    <value>
+      <ShootingAccuracyPawn>0.25</ShootingAccuracyPawn>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Powerarmor" or defName="KT_Mugirl_powersuit"]/equippedStatOffsets/ShootingAccuracyPawn</xpath>
+    <value>
+      <ShootingAccuracyPawn>0.6</ShootingAccuracyPawn>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_SAG"]/equippedStatOffsets/ShootingAccuracyPawn</xpath>
+    <value>
+      <ShootingAccuracyPawn>0.45</ShootingAccuracyPawn>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Suit" or defName="KT_Ratkin" or defName="KT_MoeLotl" or defName="KT_Fox" or defName="KT_Milira" or defName="KT_Kiiro" or defName="KT_Wolfein"]/equippedStatOffsets/MeleeDodgeChance</xpath>
+    <value>
+      <MeleeDodgeChance>0.4</MeleeDodgeChance>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="TurbojetBackpack"]/equippedStatOffsets/MeleeDodgeChance</xpath>
+    <value>
+      <MeleeDodgeChance>0.95</MeleeDodgeChance>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="TurbojetBackpack_Armed"]/equippedStatOffsets/MeleeDodgeChance</xpath>
+    <value>
+      <MeleeDodgeChance>0.65</MeleeDodgeChance>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="TurbojetBackpack_kindseal"]/equippedStatOffsets/MeleeDodgeChance</xpath>
+    <value>
+      <MeleeDodgeChance>0.85</MeleeDodgeChance>
+    </value>
+  </Operation>
+
+  <!-- Avoid counting these loads twice in TurbojetBackpack's caravan capacity postfix. -->
+
+  <Operation Class="PatchOperationRemove">
+    <xpath>Defs/ThingDef[defName="KT_Suit" or defName="KT_Ratkin" or defName="KT_MoeLotl" or defName="KT_Fox" or defName="KT_Milira" or defName="KT_Kiiro" or defName="KT_Wolfein"]/equippedStatOffsets/AdditionalQualityCarry</xpath>
+  </Operation>
+
+  <Operation Class="PatchOperationRemove">
+    <xpath>Defs/ThingDef[defName="KT_Powerarmor" or defName="KT_Mugirl_powersuit" or defName="KT_SK_Powerarmor" or defName="KT_Ring" or defName="TurbojetBackpack" or defName="TurbojetBackpack_Armed" or defName="TurbojetBackpack_kindseal"]/equippedStatOffsets/AdditionalQualityCarry</xpath>
+  </Operation>
+</Patch>

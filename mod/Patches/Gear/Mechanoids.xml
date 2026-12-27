@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- UFHI supplies the armor on these three race bases. Keep heat and incoming damage multipliers. -->
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[@Name="KTTinyMechanoid"]/statBases/ArmorRating_Sharp</xpath>
+    <value>
+      <ArmorRating_Sharp>60</ArmorRating_Sharp>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[@Name="KTTinyMechanoid"]/statBases/ArmorRating_Blunt</xpath>
+    <value>
+      <ArmorRating_Blunt>110</ArmorRating_Blunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[@Name="KTLightMechanoid"]/statBases/ArmorRating_Sharp</xpath>
+    <value>
+      <ArmorRating_Sharp>125</ArmorRating_Sharp>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[@Name="KTLightMechanoid"]/statBases/ArmorRating_Blunt</xpath>
+    <value>
+      <ArmorRating_Blunt>250</ArmorRating_Blunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[@Name="KTSuperHeavyMechanoid"]/statBases/ArmorRating_Sharp</xpath>
+    <value>
+      <ArmorRating_Sharp>250</ArmorRating_Sharp>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[@Name="KTSuperHeavyMechanoid"]/statBases/ArmorRating_Blunt</xpath>
+    <value>
+      <ArmorRating_Blunt>500</ArmorRating_Blunt>
+    </value>
+  </Operation>
+
+  <!-- KT_BaseMechanoid derives directly from BasePawn. The two drones reset comps. -->
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[@Name="KT_BaseMechanoid"]/statBases</xpath>
+    <value>
+      <SmokeSensitivity>0</SmokeSensitivity>
+      <NightVisionEfficiency>0.8</NightVisionEfficiency>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Drone_GALO" or defName="KT_Drone_Ghost"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_Inventory" />
+      <li Class="CombatExtended.CompProperties_TacticalManager" />
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[@Name="KT_BaseMechanoid" or defName="KT_Drone_GALO" or defName="KT_Drone_Ghost"]/comps</xpath>
+    <value>
+      <li>
+        <compClass>CombatExtended.CompPawnGizmo</compClass>
+      </li>
+      <li>
+        <compClass>CombatExtended.CompAmmoGiver</compClass>
+      </li>
+      <li Class="CombatExtended.CompProperties_MechAmmo">
+        <gizmoIconSetMagCount>UI/Buttons/SetMagCount</gizmoIconSetMagCount>
+        <gizmoIconTakeAmmoNow>UI/Buttons/TakeAmmoNow</gizmoIconTakeAmmoNow>
+      </li>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[@Name="KTTinyMechanoid"]/statBases</xpath>
+    <value>
+      <MeleeDodgeChance>0.18</MeleeDodgeChance>
+      <MeleeCritChance>0.08</MeleeCritChance>
+      <MeleeParryChance>0.04</MeleeParryChance>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[@Name="KTLightMechanoid"]/statBases</xpath>
+    <value>
+      <MeleeDodgeChance>0.14</MeleeDodgeChance>
+      <MeleeCritChance>0.16</MeleeCritChance>
+      <MeleeParryChance>0.28</MeleeParryChance>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[@Name="KTSuperHeavyMechanoid"]/statBases</xpath>
+    <value>
+      <MeleeDodgeChance>0.02</MeleeDodgeChance>
+      <MeleeCritChance>0.22</MeleeCritChance>
+      <MeleeParryChance>0.64</MeleeParryChance>
+    </value>
+  </Operation>
+
+  <!-- Empty native tool list for StatPart_NonHumanParry.ExplanationPart. Attacks come from equipment. -->
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[@Name="KTLightMechanoid"]</xpath>
+    <value>
+      <tools />
+    </value>
+  </Operation>
+
+  <!-- Chassis capacity before StatPart_BodySize. Galo carries its payload by telekinesis. -->
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_GALO" or defName="KT_Drone_GALO"]/statBases</xpath>
+    <value>
+      <CarryWeight>340</CarryWeight>
+      <CarryBulk>120</CarryBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Drone_Ghost"]/statBases</xpath>
+    <value>
+      <CarryWeight>140</CarryWeight>
+      <CarryBulk>100</CarryBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[@Name="KTLightMechanoid"]/statBases</xpath>
+    <value>
+      <CarryWeight>60</CarryWeight>
+      <CarryBulk>30</CarryBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_AG_TANK"]/statBases</xpath>
+    <value>
+      <CarryWeight>160</CarryWeight>
+      <CarryBulk>70</CarryBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Main_battlewalker"]/statBases</xpath>
+    <value>
+      <CarryWeight>200</CarryWeight>
+      <CarryBulk>80</CarryBulk>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationRemove">
+    <xpath>Defs/ThingDef[defName="KT_AG_TANK_Turret" or defName="KT_AG_TANK_turret_AAGUN" or defName="KT_AG_TANK_turret_Rocket"]/equippedStatOffsets/AdditionalQualityCarry</xpath>
+  </Operation>
+
+  <Operation Class="PatchOperationRemove">
+    <xpath>Defs/ThingDef[defName="KT_Main_battlewalker_main_gun" or defName="KT_Battle_walker_main_autogun" or defName="KT_Battle_walker_main_gatling_gun" or defName="KT_Galo_weapon"]/equippedStatOffsets/AdditionalQualityCarry</xpath>
+  </Operation>
+
+  <!-- Use the existing Mech_Light and Mech_Warqueen body part groups patched by CE. -->
+
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/ThingDef[defName="KT_GALO" or defName="KT_Drone_GALO"]</xpath>
+    <value>
+      <li Class="CombatExtended.RacePropertiesExtensionCE">
+        <bodyShape>Quadruped</bodyShape>
+      </li>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/ThingDef[defName="KT_Drone_Ghost"]</xpath>
+    <value>
+      <li Class="CombatExtended.RacePropertiesExtensionCE">
+        <bodyShape>Plane</bodyShape>
+      </li>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/ThingDef[defName="KT_BIO_CATGIRL_fabricor" or defName="KT_BIO_CATGIRL_logistics"]</xpath>
+    <value>
+      <li Class="CombatExtended.RacePropertiesExtensionCE">
+        <bodyShape>Humanoid</bodyShape>
+        <canParry>true</canParry>
+      </li>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/ThingDef[defName="KT_AG_TANK"]</xpath>
+    <value>
+      <li Class="CombatExtended.RacePropertiesExtensionCE">
+        <bodyShape>Vehicle</bodyShape>
+      </li>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAddModExtension">
+    <xpath>Defs/ThingDef[defName="KT_Main_battlewalker"]</xpath>
+    <value>
+      <li Class="CombatExtended.RacePropertiesExtensionCE">
+        <bodyShape>QuadrupedLow</bodyShape>
+      </li>
+    </value>
+  </Operation>
+</Patch>

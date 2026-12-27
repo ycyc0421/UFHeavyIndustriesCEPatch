@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Keep the SRA extensions and the original meleeDamageDef on each maneuver. -->
+
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ManeuverDef[defName="KT_Melee_AOE" or defName="KT_Melee_AOE_II" or defName="KT_Melee_AOE_III"]/verb</xpath>
+    <attribute>Class</attribute>
+    <value>CombatExtended.VerbPropertiesCE</value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ManeuverDef[defName="KT_Melee_AOE" or defName="KT_Melee_AOE_II" or defName="KT_Melee_AOE_III"]/verb/verbClass</xpath>
+    <value>
+      <verbClass>UFHI.Gear.Verb_MeleeAreaCE</verbClass>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ManeuverDef[defName="KT_Melee_AOE_pink" or defName="KT_Melee_AOE_yellow" or defName="KT_Melee_hammer_AOE"]/verb</xpath>
+    <attribute>Class</attribute>
+    <value>CombatExtended.VerbPropertiesCE</value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ManeuverDef[defName="KT_Melee_AOE_pink" or defName="KT_Melee_AOE_yellow" or defName="KT_Melee_hammer_AOE"]/verb/verbClass</xpath>
+    <value>
+      <verbClass>UFHI.Gear.Verb_MeleeAreaCE</verbClass>
+    </value>
+  </Operation>
+</Patch>

@@ -1,0 +1,548 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Add CE fields in place. TurbojetBackpack still reads Tool.power and Tool.armorPenetration. -->
+
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_Sword" or defName="KT_Pknife" or defName="KT_Energy_sword" or defName="KT_Hammer"]/tools/li</xpath>
+    <attribute>Class</attribute>
+    <value>CombatExtended.ToolCE</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_SealScythe" or defName="KT_Folding_fan" or defName="KT_ChainSword" or defName="KT_ChainSword_AOE"]/tools/li</xpath>
+    <attribute>Class</attribute>
+    <value>CombatExtended.ToolCE</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_BIO_CATGIRL_Meleeweapon" or defName="KT_Galo_weapon"]/tools/li</xpath>
+    <attribute>Class</attribute>
+    <value>CombatExtended.ToolCE</value>
+  </Operation>
+
+  <!-- Melee tools on weapons explicitly classified as both melee and ranged. -->
+
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_SPEAR" or defName="KTLaserArraygun" or defName="KT_101Rifle"]/tools/li</xpath>
+    <attribute>Class</attribute>
+    <value>CombatExtended.ToolCE</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Sword"]/statBases</xpath>
+    <value>
+      <Bulk>3</Bulk>
+      <ToughnessRating>32</ToughnessRating>
+      <MeleeCounterParryBonus>0.52</MeleeCounterParryBonus>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Pknife"]/statBases</xpath>
+    <value>
+      <Bulk>0.5</Bulk>
+      <ToughnessRating>12</ToughnessRating>
+      <MeleeCounterParryBonus>0.28</MeleeCounterParryBonus>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Hammer"]/statBases</xpath>
+    <value>
+      <Bulk>9</Bulk>
+      <ToughnessRating>65</ToughnessRating>
+      <MeleeCounterParryBonus>0.85</MeleeCounterParryBonus>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Energy_sword"]/statBases</xpath>
+    <value>
+      <Bulk>4</Bulk>
+      <ToughnessRating>45</ToughnessRating>
+      <MeleeCounterParryBonus>0.6</MeleeCounterParryBonus>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_ChainSword" or defName="KT_ChainSword_AOE"]/statBases</xpath>
+    <value>
+      <Bulk>8</Bulk>
+      <ToughnessRating>55</ToughnessRating>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Folding_fan"]/statBases</xpath>
+    <value>
+      <Bulk>1</Bulk>
+      <ToughnessRating>28</ToughnessRating>
+      <MeleeCounterParryBonus>0.42</MeleeCounterParryBonus>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SealScythe"]/statBases</xpath>
+    <value>
+      <Bulk>16</Bulk>
+      <ToughnessRating>85</ToughnessRating>
+      <MeleeCounterParryBonus>1.1</MeleeCounterParryBonus>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_BIO_CATGIRL_Meleeweapon"]/statBases</xpath>
+    <value>
+      <Bulk>10</Bulk>
+      <ToughnessRating>50</ToughnessRating>
+      <MeleeCounterParryBonus>0.65</MeleeCounterParryBonus>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Galo_weapon"]/statBases</xpath>
+    <value>
+      <Bulk>0.2</Bulk>
+      <ToughnessRating>16</ToughnessRating>
+      <MeleeCounterParryBonus>0.18</MeleeCounterParryBonus>
+    </value>
+  </Operation>
+
+  <!-- CE shield compatibility follows one-handed use. -->
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Sword" or defName="KT_Pknife" or defName="KT_Energy_sword"]</xpath>
+    <value>
+      <weaponTags>
+        <li>CE_OneHandedWeapon</li>
+      </weaponTags>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Folding_fan"]/weaponTags</xpath>
+    <value>
+      <li>CE_OneHandedWeapon</li>
+    </value>
+  </Operation>
+
+  <!-- Human offsets precede skill factors. Mech equipment uses smaller direct bonuses. -->
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Sword"]/equippedStatOffsets</xpath>
+    <value>
+      <MeleeCritChance>1.05</MeleeCritChance>
+      <MeleeParryChance>0.52</MeleeParryChance>
+      <MeleeDodgeChance>0.3</MeleeDodgeChance>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Pknife"]/equippedStatOffsets</xpath>
+    <value>
+      <MeleeCritChance>1.15</MeleeCritChance>
+      <MeleeParryChance>0.22</MeleeParryChance>
+      <MeleeDodgeChance>0.45</MeleeDodgeChance>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Hammer"]/equippedStatOffsets</xpath>
+    <value>
+      <MeleeCritChance>1</MeleeCritChance>
+      <MeleeParryChance>0.48</MeleeParryChance>
+      <MeleeDodgeChance>-0.08</MeleeDodgeChance>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Energy_sword"]/equippedStatOffsets</xpath>
+    <value>
+      <MeleeCritChance>1.2</MeleeCritChance>
+      <MeleeParryChance>0.4</MeleeParryChance>
+      <MeleeDodgeChance>0.2</MeleeDodgeChance>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_ChainSword"]/statBases</xpath>
+    <value>
+      <MeleeCounterParryBonus>0.8</MeleeCounterParryBonus>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_ChainSword"]/equippedStatOffsets</xpath>
+    <value>
+      <MeleeCritChance>1.25</MeleeCritChance>
+      <MeleeParryChance>0.42</MeleeParryChance>
+      <MeleeDodgeChance>0.05</MeleeDodgeChance>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_ChainSword_AOE"]/statBases</xpath>
+    <value>
+      <MeleeCounterParryBonus>0.55</MeleeCounterParryBonus>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_ChainSword_AOE"]/equippedStatOffsets</xpath>
+    <value>
+      <MeleeCritChance>0.75</MeleeCritChance>
+      <MeleeParryChance>0.55</MeleeParryChance>
+      <MeleeDodgeChance>0.1</MeleeDodgeChance>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Folding_fan"]/equippedStatOffsets</xpath>
+    <value>
+      <MeleeCritChance>0.9</MeleeCritChance>
+      <MeleeParryChance>0.6</MeleeParryChance>
+      <MeleeDodgeChance>0.5</MeleeDodgeChance>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SealScythe"]</xpath>
+    <value>
+      <equippedStatOffsets>
+        <MeleeCritChance>1.3</MeleeCritChance>
+        <MeleeParryChance>0.72</MeleeParryChance>
+        <MeleeDodgeChance>0.18</MeleeDodgeChance>
+      </equippedStatOffsets>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_BIO_CATGIRL_Meleeweapon"]/equippedStatOffsets</xpath>
+    <value>
+      <MeleeCritChance>0.09</MeleeCritChance>
+      <MeleeParryChance>0.14</MeleeParryChance>
+      <MeleeDodgeChance>0.06</MeleeDodgeChance>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Galo_weapon"]/equippedStatOffsets</xpath>
+    <value>
+      <MeleeCritChance>0.04</MeleeCritChance>
+      <MeleeParryChance>0.02</MeleeParryChance>
+      <MeleeDodgeChance>0.06</MeleeDodgeChance>
+    </value>
+  </Operation>
+
+  <!-- Hybrid and mounted weapons need explicit parry toughness even without the CE auto-patcher. -->
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SPEAR"]/statBases</xpath>
+    <value>
+      <ToughnessRating>55</ToughnessRating>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KTLaserArraygun"]/statBases</xpath>
+    <value>
+      <ToughnessRating>38</ToughnessRating>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_101Rifle"]/statBases</xpath>
+    <value>
+      <ToughnessRating>28</ToughnessRating>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_AG_TANK_Turret" or defName="KT_AG_TANK_turret_AAGUN" or defName="KT_AG_TANK_turret_Rocket"]/statBases</xpath>
+    <value>
+      <ToughnessRating>90</ToughnessRating>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Main_battlewalker_main_gun" or defName="KT_Battle_walker_main_autogun" or defName="KT_Battle_walker_main_gatling_gun"]/statBases</xpath>
+    <value>
+      <ToughnessRating>110</ToughnessRating>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_BIO_CATGIRL_Grenadelauncher" or defName="KT_BIO_CATGIRL_Railgun"]/statBases</xpath>
+    <value>
+      <ToughnessRating>32</ToughnessRating>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_BIO_CATGIRL_Machinegun"]/statBases</xpath>
+    <value>
+      <ToughnessRating>45</ToughnessRating>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Drone_Ghost_gun"]/statBases</xpath>
+    <value>
+      <ToughnessRating>18</ToughnessRating>
+    </value>
+  </Operation>
+
+  <!-- Standard attacks use CE's core maneuvers. Keep the native EMP, tranquilizer and stun entries. -->
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Sword"]/tools/li[capacities/li="Stab"]</xpath>
+    <value>
+      <armorPenetrationSharp>72</armorPenetrationSharp>
+      <armorPenetrationBlunt>19</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Sword"]/tools/li[capacities/li="Cut"]</xpath>
+    <value>
+      <armorPenetrationSharp>42</armorPenetrationSharp>
+      <armorPenetrationBlunt>24</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Pknife"]/tools/li[capacities/li="Stab"]</xpath>
+    <value>
+      <armorPenetrationSharp>60</armorPenetrationSharp>
+      <armorPenetrationBlunt>6</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Pknife"]/tools/li[capacities/li="Cut"]</xpath>
+    <value>
+      <armorPenetrationSharp>36</armorPenetrationSharp>
+      <armorPenetrationBlunt>8</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Energy_sword"]/tools/li[capacities/li="Stab"]</xpath>
+    <value>
+      <armorPenetrationSharp>95</armorPenetrationSharp>
+      <armorPenetrationBlunt>32</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Energy_sword"]/tools/li[capacities/li="Cut"]</xpath>
+    <value>
+      <armorPenetrationSharp>48</armorPenetrationSharp>
+      <armorPenetrationBlunt>40</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Hammer"]/tools/li[capacities/li="Poke"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>180</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Hammer"]/tools/li[capacities/li="KT_Melee_hammer_AOE"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>280</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_ChainSword"]/tools/li[capacities/li="Cut"]</xpath>
+    <value>
+      <armorPenetrationSharp>150</armorPenetrationSharp>
+      <armorPenetrationBlunt>30</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_ChainSword_AOE"]/tools/li[capacities/li="KT_Melee_AOE_yellow"]</xpath>
+    <value>
+      <armorPenetrationSharp>85</armorPenetrationSharp>
+      <armorPenetrationBlunt>45</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_ChainSword_AOE"]/tools/li[capacities/li="Cut"]</xpath>
+    <value>
+      <armorPenetrationSharp>60</armorPenetrationSharp>
+      <armorPenetrationBlunt>26</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Folding_fan"]/tools/li[capacities/li="KT_Melee_AOE_pink"]</xpath>
+    <value>
+      <armorPenetrationSharp>125</armorPenetrationSharp>
+      <armorPenetrationBlunt>28</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SealScythe"]/tools/li[capacities/li="KT_Melee_AOE_II"]</xpath>
+    <value>
+      <armorPenetrationSharp>310</armorPenetrationSharp>
+      <armorPenetrationBlunt>135</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SealScythe"]/tools/li[capacities/li="KT_Melee_AOE"]</xpath>
+    <value>
+      <armorPenetrationSharp>310</armorPenetrationSharp>
+      <armorPenetrationBlunt>150</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SPEAR" or defName="KT_BIO_CATGIRL_Meleeweapon"]/tools/li[capacities/li="KT_Melee_AOE_II"]</xpath>
+    <value>
+      <armorPenetrationSharp>125</armorPenetrationSharp>
+      <armorPenetrationBlunt>80</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SPEAR" or defName="KT_BIO_CATGIRL_Meleeweapon"]/tools/li[capacities/li="KT_Melee_AOE"]</xpath>
+    <value>
+      <armorPenetrationSharp>125</armorPenetrationSharp>
+      <armorPenetrationBlunt>72</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KTLaserArraygun"]/tools/li[capacities/li="Cut"]</xpath>
+    <value>
+      <armorPenetrationSharp>72</armorPenetrationSharp>
+      <armorPenetrationBlunt>26</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_101Rifle"]/tools/li[capacities/li="Cut"]</xpath>
+    <value>
+      <armorPenetrationSharp>42</armorPenetrationSharp>
+      <armorPenetrationBlunt>18</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <!-- The Galo weapon and the inherited bite use identical values. Ghost also has its own head tool. -->
+
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[@Name="KTTinyMechanoid" or defName="KT_Drone_Ghost" or defName="KT_AG_TANK" or defName="KT_Main_battlewalker"]/tools/li</xpath>
+    <attribute>Class</attribute>
+    <value>CombatExtended.ToolCE</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[@Name="KTTinyMechanoid" or defName="KT_Galo_weapon"]/tools/li[capacities/li="Bite"]</xpath>
+    <value>
+      <armorPenetrationSharp>62</armorPenetrationSharp>
+      <armorPenetrationBlunt>36</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[@Name="KTTinyMechanoid" or defName="KT_Galo_weapon"]/tools/li[capacities/li="Blunt"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>48</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Drone_Ghost"]/tools/li[capacities/li="Blunt"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>36</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_AG_TANK"]/tools/li[capacities/li="Blunt"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>390</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Main_battlewalker"]/tools/li[capacities/li="Blunt"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>580</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <!-- Melee tool lists on mech-mounted equipment. -->
+
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_AG_TANK_Turret" or defName="KT_AG_TANK_turret_AAGUN" or defName="KT_AG_TANK_turret_Rocket"]/tools/li</xpath>
+    <attribute>Class</attribute>
+    <value>CombatExtended.ToolCE</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_Main_battlewalker_main_gun" or defName="KT_Battle_walker_main_autogun" or defName="KT_Battle_walker_main_gatling_gun"]/tools/li</xpath>
+    <attribute>Class</attribute>
+    <value>CombatExtended.ToolCE</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_BIO_CATGIRL_Grenadelauncher" or defName="KT_BIO_CATGIRL_Railgun" or defName="KT_BIO_CATGIRL_Machinegun" or defName="KT_Drone_Ghost_gun"]/tools/li</xpath>
+    <attribute>Class</attribute>
+    <value>CombatExtended.ToolCE</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_AG_TANK_Turret" or defName="KT_AG_TANK_turret_AAGUN" or defName="KT_AG_TANK_turret_Rocket"]/tools/li[capacities/li="Blunt"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>110</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Main_battlewalker_main_gun" or defName="KT_Battle_walker_main_autogun" or defName="KT_Battle_walker_main_gatling_gun"]/tools/li[capacities/li="Blunt"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>110</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_BIO_CATGIRL_Grenadelauncher" or defName="KT_BIO_CATGIRL_Railgun"]/tools/li[capacities/li="Blunt"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>12</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_BIO_CATGIRL_Machinegun"]/tools/li[capacities/li="KT_Melee_AOE"]</xpath>
+    <value>
+      <armorPenetrationSharp>95</armorPenetrationSharp>
+      <armorPenetrationBlunt>38</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Drone_Ghost_gun"]/tools/li[capacities/li="Blunt"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>45</armorPenetrationBlunt>
+    </value>
+  </Operation>
+</Patch>

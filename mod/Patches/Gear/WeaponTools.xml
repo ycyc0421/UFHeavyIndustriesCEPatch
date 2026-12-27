@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Keep the original tool labels, weights, cooldowns and damage. No ranged verb edits. -->
+
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_AR" or defName="KT_Special_SMG"]/tools/li</xpath>
+    <attribute>Class</attribute>
+    <value>CombatExtended.ToolCE</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_Boltgun" or defName="KT_BoltgunP" or defName="KT_Splitter_Gun" or defName="KT_LaserDMR"]/tools/li</xpath>
+    <attribute>Class</attribute>
+    <value>CombatExtended.ToolCE</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_MG142D" or defName="KT_HPLASMA" or defName="KT_HPLASMA_Grenade"]/tools/li</xpath>
+    <attribute>Class</attribute>
+    <value>CombatExtended.ToolCE</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_Mininggun" or defName="KT_LMG" or defName="KT_Sniper" or defName="KT_Tranquilizer"]/tools/li</xpath>
+    <attribute>Class</attribute>
+    <value>CombatExtended.ToolCE</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_HMG" or defName="KT_WLL" or defName="KT_HEAVYLASERCANNON" or defName="KT_DoomLauncher"]/tools/li</xpath>
+    <attribute>Class</attribute>
+    <value>CombatExtended.ToolCE</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_Assassingun" or defName="KT_Bow_Great" or defName="KT_Pistol" or defName="KT_SMG" or defName="KT_HSMG"]/tools/li</xpath>
+    <attribute>Class</attribute>
+    <value>CombatExtended.ToolCE</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_Plasma_Pistol" or defName="KT_Analnail" or defName="KT_Plasmagun"]/tools/li</xpath>
+    <attribute>Class</attribute>
+    <value>CombatExtended.ToolCE</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_SealMG" or defName="KT_SealRailgun" or defName="KT_MoeLotl_Gatling" or defName="KT_WSGW"]/tools/li</xpath>
+    <attribute>Class</attribute>
+    <value>CombatExtended.ToolCE</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_SKGUN" or defName="KT_Rumbler" or defName="KT_SniperII" or defName="KT_Sniperknife"]/tools/li</xpath>
+    <attribute>Class</attribute>
+    <value>CombatExtended.ToolCE</value>
+  </Operation>
+
+  <!-- Stocks deliver a heavier blow than barrels on the same weapon. -->
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_AR" or defName="KT_Special_SMG"]/tools/li[label="stock"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>8</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_AR" or defName="KT_Special_SMG"]/tools/li[label="barrel"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>5</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Boltgun" or defName="KT_BoltgunP" or defName="KT_Splitter_Gun" or defName="KT_LaserDMR"]/tools/li[label="stock"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>10</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Boltgun" or defName="KT_BoltgunP" or defName="KT_Splitter_Gun" or defName="KT_LaserDMR"]/tools/li[label="barrel"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>6</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_MG142D" or defName="KT_HPLASMA" or defName="KT_HPLASMA_Grenade"]/tools/li[label="stock"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>12</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_MG142D" or defName="KT_HPLASMA" or defName="KT_HPLASMA_Grenade"]/tools/li[label="barrel"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>8</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Mininggun" or defName="KT_LMG" or defName="KT_Sniper" or defName="KT_Tranquilizer"]/tools/li[label="stock"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>13</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Mininggun" or defName="KT_LMG" or defName="KT_Sniper" or defName="KT_Tranquilizer"]/tools/li[label="barrel"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>8</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_HMG" or defName="KT_WLL" or defName="KT_HEAVYLASERCANNON" or defName="KT_DoomLauncher"]/tools/li[label="stock"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>15</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_HMG" or defName="KT_WLL" or defName="KT_HEAVYLASERCANNON" or defName="KT_DoomLauncher"]/tools/li[label="barrel"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>10</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Assassingun" or defName="KT_Bow_Great"]/tools/li[capacities/li="Blunt"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>4</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Pistol"]/tools/li[capacities/li="Blunt"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>5</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SMG" or defName="KT_HSMG"]/tools/li[capacities/li="Blunt"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>6</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Plasma_Pistol" or defName="KT_Analnail"]/tools/li[capacities/li="Blunt"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>8</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Plasmagun"]/tools/li[capacities/li="Blunt"]</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>10</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <!-- The folded scythe and railgun retain point and edge attacks. Full deployment uses area maneuvers. -->
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_MoeLotl_Gatling" or defName="KT_SealMG"]/tools/li[capacities/li="Stab"]</xpath>
+    <value>
+      <armorPenetrationSharp>72</armorPenetrationSharp>
+      <armorPenetrationBlunt>20</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SealMG"]/tools/li[capacities/li="Cut"]</xpath>
+    <value>
+      <armorPenetrationSharp>42</armorPenetrationSharp>
+      <armorPenetrationBlunt>23</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SealRailgun"]/tools/li[capacities/li="Stab"]</xpath>
+    <value>
+      <armorPenetrationSharp>84</armorPenetrationSharp>
+      <armorPenetrationBlunt>26</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_MoeLotl_Gatling" or defName="KT_SealRailgun"]/tools/li[capacities/li="Cut"]</xpath>
+    <value>
+      <armorPenetrationSharp>48</armorPenetrationSharp>
+      <armorPenetrationBlunt>25</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_WSGW"]/tools/li[capacities/li="Cut"]</xpath>
+    <value>
+      <armorPenetrationSharp>240</armorPenetrationSharp>
+      <armorPenetrationBlunt>115</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SKGUN"]/tools/li[capacities/li="Cut"]</xpath>
+    <value>
+      <armorPenetrationSharp>30</armorPenetrationSharp>
+      <armorPenetrationBlunt>12</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Rumbler"]/tools/li[capacities/li="Cut"]</xpath>
+    <value>
+      <armorPenetrationSharp>12</armorPenetrationSharp>
+      <armorPenetrationBlunt>7</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SniperII"]/tools/li[capacities/li="Cut"]</xpath>
+    <value>
+      <armorPenetrationSharp>60</armorPenetrationSharp>
+      <armorPenetrationBlunt>21</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Sniperknife"]/tools/li[capacities/li="Stab"]</xpath>
+    <value>
+      <armorPenetrationSharp>60</armorPenetrationSharp>
+      <armorPenetrationBlunt>8</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Sniperknife"]/tools/li[capacities/li="Cut"]</xpath>
+    <value>
+      <armorPenetrationSharp>30</armorPenetrationSharp>
+      <armorPenetrationBlunt>9</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SealMG" or defName="KT_SealRailgun"]/statBases</xpath>
+    <value>
+      <ToughnessRating>85</ToughnessRating>
+    </value>
+  </Operation>
+</Patch>
