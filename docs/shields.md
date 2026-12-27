@@ -1,14 +1,14 @@
 # UFHI 1.7 × CE 盾行为
 
-核对目标为本地 `upstream/UFHI/1.7`、CE 17.8、游戏 1.7 和 SRALib 1.7。静态依据为 XML、对应版本 CE 源码与发行 DLL。实测数据引用 2026-12-27 的独立整包 QA，仅适用于记录中的场景。[整包复核记录](../qa/runs/20261226T180230Z-suite-6lhaqr_1/review.md) · [合并清单](coverage.md)
+核对目标为本地 `upstream/UFHI/1.7`、可选 UFPC 1.7（Workshop 3698316804）、CE 17.8、游戏 1.7 和 SRALib 1.7。静态依据为 XML、对应版本 CE 源码与发行 DLL。实测数据引用 2026-12-27 的独立整包 QA，仅适用于记录中的场景。[整包复核记录](../qa/runs/20261226T180230Z-suite-6lhaqr_1/review.md) · [合并清单](coverage.md)
 
 ## 哪一层作决定
 
 | UFHI 入口 | 普通 CE 弹 | 原生弹与特殊攻击 |
 | --- | --- | --- |
-| `KT_ATFieldGenerator` | 集成圆形盾，支持普通 CE 弹原弹返射 | UFHI 集成盾通过父盾网处理 |
+| `KT_ATFieldGenerator`、可选 `UFC_Shield_AT` | 集成圆形盾，支持普通 CE 弹原弹返射 | UFHI 集成盾通过父盾网处理 |
 | `DeflectorShieldController` | 分体盾，复用同一组入射、穹顶和返射逻辑 | UFHI 自己的逐段、落点、光束和爆炸处理 |
-| `KTShieldGeneratorBullets`、`KTShieldGeneratorMortar` | 半径均为 25，分别拦地面和高空。CE 直接识别 `CompProjectileInterceptor` | 由原生飞行和各特殊弹自己的路径决定 |
+| `KTShieldGeneratorBullets`、`KTShieldGeneratorMortar`，UFPC 的 `UFC_Shield`、`UFC_ShieldM` | 半径均为 25，分别拦地面和高空。CE 直接识别 `CompProjectileInterceptor` | 由原生飞行和各特殊弹自己的路径决定 |
 | `KT_Main_battlewalker` | 半径 6 的地面拦截器，6400 HP。CE 接手，还可能有个人 SRA 屏障 | 区域判定和个人伤害阶段各有入口 |
 | `KT_Backpack` 及机械体的 6 个 SRA 屏障 | 对剩余 DamageInfo 按 SRA 排序和阈值结算。本模块增加按定义限定的穿盾判断 | 同样按每个实际 DamageInfo 判断 |
 | 3 个 Turbojet 背包 | 沿用征召、充能、破盾和阈值。本模块跳过穿盾和已归零的伤害 | 同左。武装款另有主动防御 |
@@ -17,14 +17,14 @@
 
 ### AT 与分体偏转盾
 
-`Defs/ThingDefs_Buildings/KT_Shields/KT_ATFieldGenerator.xml` 对同一 ThingDef 写了两次 `thingClass`。1.7 的 UFHI 主目录、Odyssey 和 SRALib 程序集中只找到 `IntegratedDeflectorShields.IntegratedGenerator`，它继承 `DeflectorShields.DeflectorShieldController`。`ATField.xml` 要求这条新类名同时存在，才删除同一 Def 的旧 `ATFieldGenerator.Building_ATFieldGenerator` 节点。离线 XPath 核对命中一个旧节点，清理后复查、只有旧节点和不同 defName 时均命中零个。
+本体 `KT_ATFieldGenerator` 与 UFPC `1.7/Defs/ThingDefs_Buildings/UFC_Shield.xml` 第 167–171 行的 `UFC_Shield_AT` 都声明了两次 `thingClass`。仅当同一 Def 已有 `IntegratedDeflectorShields.IntegratedGenerator` 时才删除旧 `ATFieldGenerator.Building_ATFieldGenerator` 节点。UFPC 分支在 `PatchOperationSequence` 的列表项上用 `MayRequire` 同时要求 `KindSeal.LOL` 和 `Kindseal.UFPC`。离线合成仅本体时删除 1 个旧节点，加入 UFPC 时共删除 2 个。重复应用、仅有旧类及其他名称均匹配 0 个。[条件补丁](../mod/Patches/Shields/ATField.xml#L11)
 
-`deflectorshield.serval.integrated.dll` 的 `IntegratedSpanIndex` 为集成盾建立圆弧索引。半径配置为 5 至 100，初始 30。分体盾的 `DeflectorShieldProjector`、`DeflectorShieldGenerator`、`DeflectorShieldGenerator_MID`、`DeflectorShieldGenerator_SMALL`、`DeflectorShieldGenerator_charger` 经网络参与边界、储能或回充。只有两个控制器 defName 能触发本模块结算。依据是 `deflectorshield.serval.dll` 的 `ShieldGrid`、`ShieldSpanIndex.TraceEntry`、`ShieldNetwork` 和 `DeflectorShieldController.InterceptsSource`。
+`IntegratedGenerator` 继承 `DeflectorShields.DeflectorShieldController`。上游 `IntegratedNetworkRegistration` 以 `~thingIDNumber` 为集成盾单独分配频道，`IntegratedSpanIndex` 将圆弧写入共用盾网索引。本体 AT 半径 5–100，初始 30。UFPC AT 半径 25–40，初始 35，基础储能 100000，每 30 tick 配置回充 500。分体盾的 `DeflectorShieldProjector`、`DeflectorShieldGenerator`、`DeflectorShieldGenerator_MID`、`DeflectorShieldGenerator_SMALL`、`DeflectorShieldGenerator_charger` 经网络参与边界、储能或回充。
 
 ### 原生返射的决定顺序
 
-1. 直射由 `ProjectileInterception.Postfix` 调用 `ShieldNetwork.Hit → HitSurface`，高抛由 `ShieldGrid.TryInterceptOverhead` 调用 `HitDome`。两者都先走 `Console.IncomingDamage`、涟漪、冲击音与储能结算，直射还有投射器负荷和自适应。AT 和分体盾的反射承伤倍率实际均为 **1 倍**。5.56 FMJ 输入 14，达到两盾门槛，储能充足时扣 14。
-2. 之后才调用 `ProjectileReflection.TryReturn`。它查反射开关、Beam 类型、起点距离、速度和飞行时间。瞄准本段发射点加随机散布，两盾散布半径均为 10 格。直射传入实际 `ShieldSpan.Rim`，按直边或圆弧在接触点的法线检查出射方向，必要时反用散布，仍指向内侧时拒绝。新起点沿外法线偏移至多 0.001 格。高抛以落点格中心起飞，省去边缘法线。
+1. 直射由 `ProjectileInterception.Postfix` 调用 `ShieldNetwork.Hit → HitSurface`，高抛由 `ShieldGrid.TryInterceptOverhead` 调用 `HitDome`。两者都先走 `Console.IncomingDamage`、涟漪、冲击音与储能结算，直射还有投射器负荷和自适应。两款 AT 和分体盾的反射承伤倍率实际均为 **1 倍**。5.56 FMJ 输入 14，达到三者门槛，储能充足时扣 14。
+2. 之后才调用 `ProjectileReflection.TryReturn`。它查反射开关、Beam 类型、起点距离、速度和飞行时间。瞄准本段发射点加随机散布，三者散布半径均为 10 格。直射传入实际 `ShieldSpan.Rim`，按直边或圆弧在接触点的法线检查出射方向，必要时反用散布，仍指向内侧时拒绝。新起点沿外法线偏移至多 0.001 格。高抛以落点格中心起飞，省去边缘法线。
 3. 成功时上游改写同一枚弹的起终点、目标格、碰撞标记和寿命，保留原发射者。原生 `CollisionLauncher` 允许回击射手，排除最后的反射控制器。`LastReflectorId` 还用于高抛选盾。上游承伤倍率由模式决定，即使返射失败也已结算。CE 接口沿用此顺序和结果。
 
 ### CE 飞行、叠盾与销毁
@@ -32,7 +32,7 @@
 `CombatExtended.ProjectileCE` 直接继承 `ThingWithComps`。本模块通过 `Compatibility.BlockerRegistry` 注册一次真实飞行段和一次落点回调。普通弹为精确类型 `BulletCE`、`ProjectileCE_Explosive`。先查本地图、存活状态、入口类型、组件安全和盾网，再由普通弹单独判断返射资格。高度引信和即时光束另有专用入口。
 
 - 同段优先级由 CE 决定。`ProjectileCE.CheckForCollisionBetween` 先查原版拦截器，再按注册顺序查各模组，首个 true 结束。随后才是逐格掩体。高速同段跨越墙、原版盾与偏转盾时，优先级可能与物理距离次序不同。原版盾拦直射可触发 CE 的 `Impact(null)`，高抛直接销毁。
-- 直射只查 `LastPos → ExactPosition`，过滤 CE 对候选中心的附加探测。`TraceFrom` 取 CE 的 `LauncherFaction`，盾网判断激活、阵营和入射方向。`TraceEntry` 取最近入边，同距离取控制器 ID 较小者。命中点按比例插值，`HitSurface` 使用本段起点和下文的合计伤害。
+- 直射只查 `LastPos → ExactPosition`，过滤 CE 对候选中心的附加探测。`TraceFrom` 取 CE 的 `LauncherFaction`，盾网判断激活、阵营和入射方向。`TraceEntry` 取最近入边，同距离取控制器 ID 较小者。命中点按比例插值，`HitSurface` 使用当次发射原点和下文的合计伤害。
 - 普通高抛在 `ImpactSomethingCallback` 以落点格中心调用 `FindOverheadShield`，排除上一反射者，首次也识别控制器发射源。选最高穹顶，同高取控制器 ID 较小者。`HitDome` 收到取整伤害。飞越由 CE 自带拦截器检查。
 - `ReturnPlan` 是传给真实 `TryReturn` 的临时 `Verse.Projectile` 参数，只在内存中计算几何和目标，地图里始终只有原 CE 弹。81 mm 迫击炮等父 Def 速度为零，临时参数用发射药决定的在飞速度换算原版速度，原 Def 保持原值。CE 用自身 `CanReachPos`、`ShotAngle`、`ShotRotation`、`GetFlightTime` 和 `GetInitialVelocity` 重建低弧或高弧。直射保留接触高度，高抛由格中心地面起飞。插值轨迹取整至整 tick，防止 `LerpUnclamped` 越过散布终点。动力学弹用当前速度矢量的模，后续阻力、重力和碰撞仍能改变实际落点。
 - 复用原弹 ID、launcher、equipment、equipmentDef、伤害覆盖、附伤、弹重、阻力、初速和弹体组件。CE 依旧按武器倍率、伤害类别及剩余速度或动能算穿甲。返射更新目标格、速度向量、碰撞起点、计时、预测、拖尾和绘制缓存，打开 `canTargetSelf`，清除近射豁免。仅对有返射记录的弹与最后反射控制器本体跳过 `CanCollideWith`，其它目标照常碰撞。
@@ -52,7 +52,7 @@
 
 5 种高度引信弹均为 `Smoke`、主伤 0，实际杀伤来自 `CompFragments`。CE 的 `Defs/Ammo/Projectiles_Fragments.xml` 定义大破片 34、小破片 12。按 `Defs/Ammo/Shell` 各口径的 `HE_HFuzed` 逐项计算，穹顶拦截的输入如下。
 
-| 口径 | 大片 + 小片（枚） | 标称输入 | QA 吸收实扣（AT / 分体） |
+| 口径 | 大片 + 小片（枚） | 标称输入 | QA 吸收实扣（本体 AT / 分体） |
 | --- | ---: | ---: | ---: |
 | 81 mm | 23 + 38 | 1238 | [1238 / 1238](../qa/runs/20261226T180230Z-suite-6lhaqr_1/review.md#L73) |
 | 105 mm | 40 + 65 | 2140 | 未测 |
@@ -77,21 +77,21 @@
 | `Bullet_81mmMortarShell_HE` | 156 + 16 大 25 小 | 1000 | 1000 |
 | `Proj_GrenadeFrag` | 56 + 40 小 | 536 | 未测 |
 
-两表的标称输入按主伤无武器和动能修正计算。实际输入取决于 CE 当前伤害和射线衰减等因素。桥接在 `ResolveHit` 中将直射输入交给 `HitSurface`，高抛输入取整后交给 `HitDome`，再判断能否返射。[桥接调用顺序](../modules/Shields/DeflectorBridge.cs#L135)
+两表的标称输入按主伤无武器和动能修正计算。实际输入取决于 CE 当前伤害和射线衰减等因素。桥接在 `ResolveHit` 中将直射输入交给 `HitSurface`，高抛输入取整后交给 `HitDome`，再判断能否返射。[桥接调用顺序](../modules/Shields/DeflectorBridge.cs#L159)
 
-**原生倍率与扣能。** 两份 XML 的 `reflectionDamageMultiplier` 均为 0.2。`deflectorshield.serval.dll` 的 `DeflectorShieldControllerProperties.get_ReflectionDamageMultiplier` 对有限值取 `Math.Max(1f, reflectionDamageMultiplier)`（`IL_0013` 至 `IL_001e`），非有限值回退到 5。`DeflectorShieldController.IncomingDamage` 仅在反射开启时乘以该属性值，关闭时直接返回输入。因此当前两盾在两种模式下的阈值前伤害均等于输入。[AT 配置](../upstream/UFHI/1.7/Defs/ThingDefs_Buildings/KT_Shields/KT_ATFieldGenerator.xml#L115) · [分体盾配置](../upstream/UFHI/1.7/Defs/ThingDefs_Buildings/KT_Shields/Buildings_DeflectorShieldController.xml#L112)
+**原生倍率与扣能。** 三份 XML 的 `reflectionDamageMultiplier` 均为 0.2。`deflectorshield.serval.dll` 的 `DeflectorShieldControllerProperties.get_ReflectionDamageMultiplier` 对有限值取 `Math.Max(1f, reflectionDamageMultiplier)`（`IL_0013` 至 `IL_001e`），非有限值回退到 5。`DeflectorShieldController.IncomingDamage` 仅在反射开启时乘以该属性值，关闭时直接返回输入。因此三个控制器在两种模式下的阈值前伤害均等于输入。[AT 配置](../upstream/UFHI/1.7/Defs/ThingDefs_Buildings/KT_Shields/KT_ATFieldGenerator.xml#L115) · [分体盾配置](../upstream/UFHI/1.7/Defs/ThingDefs_Buildings/KT_Shields/Buildings_DeflectorShieldController.xml#L112)
 
-`DeflectorShieldDamageProperties.ShieldDamage` 对低于门槛的伤害返回 0，等于门槛即全额计入。AT 门槛为 10，分体盾为 5。达到门槛后取 `min(阈值前伤害, 5000) / damagePerShieldPoint`，两盾除数均为 1。`SpendOnHit → Spend` 最多扣到储能归零。返射成功、失败或只吸收均沿用这一次结算。[AT 限伤](../upstream/UFHI/1.7/Defs/ThingDefs_Buildings/KT_Shields/KT_ATFieldGenerator.xml#L101) · [分体盾限伤](../upstream/UFHI/1.7/Defs/ThingDefs_Buildings/KT_Shields/Buildings_DeflectorShieldController.xml#L98)
+`DeflectorShieldDamageProperties.ShieldDamage` 对低于门槛的伤害返回 0，等于门槛即全额计入。两款 AT 门槛为 10，分体盾为 5。达到门槛后取 `min(阈值前伤害, 5000) / damagePerShieldPoint`，三者除数均为 1。`SpendOnHit → Spend` 最多扣到储能归零。返射成功、失败或只吸收均沿用这一次结算。[AT 限伤](../upstream/UFHI/1.7/Defs/ThingDefs_Buildings/KT_Shields/KT_ATFieldGenerator.xml#L101) · [分体盾限伤](../upstream/UFHI/1.7/Defs/ThingDefs_Buildings/KT_Shields/Buildings_DeflectorShieldController.xml#L98)
 
 **四投影分体盾实测。** 反射开启时，弹药开、关两组补丁日志中每个样本都记录了 1 次命中和 1 次返射。5.56 FMJ 储能 104400 → 104386，扣 **14**。敌方 81 mm HE 高抛储能 104400 → 103400，扣 **1000**，与 `156 + 16 × 34 + 25 × 12` 一致。[复核记录](../qa/runs/20261226T180230Z-suite-6lhaqr_1/review.md#L17) · [开 FMJ](../qa/runs/20261226T180230Z-suite-6lhaqr_1/map/patched.log#L34872) · [开 HE](../qa/runs/20261226T180230Z-suite-6lhaqr_1/map/patched.log#L39321) · [关 FMJ](../qa/runs/20261226T180230Z-suite-6lhaqr_1/map-off/patched.log#L35015) · [关 HE](../qa/runs/20261226T180230Z-suite-6lhaqr_1/map-off/patched.log#L39148)
 
-同口径的高度引信弹在 AT 和分体盾上均只吸收，扣 1238。另一个分体盾内地面 HE 起爆样本开启防爆后只扣主爆 156，配对破片投放为 0。[穹顶吸收与罩内防爆](../qa/runs/20261226T180230Z-suite-6lhaqr_1/review.md#L73)
+同口径的高度引信弹在本体 AT 和分体盾上均只吸收，扣 1238。另一个分体盾内地面 HE 起爆样本开启防爆后只扣主爆 156，配对破片投放为 0。[穹顶吸收与罩内防爆](../qa/runs/20261226T180230Z-suite-6lhaqr_1/review.md#L73)
 
 ### CE 爆炸抑制与波源
 
 CE 17.8 的 `GenExplosionCE.DoExplosion → ExplosionCE.StartExplosionCE` 绕过上游挂在 `GenExplosion.DoExplosion` 和 `Explosion.StartExplosion` 的两个前缀。新桥只接精确类型 `ExplosionCE`，在 CE 完成倍率计算和生成后、合并与 Worker 启动前判断。
 
-1. 通过上游 `TakeImpactBlast` 取匹配的原生盾边接触及豁免控制器，普通爆炸使用爆心格中心。复用 `CoveringShields` 的激活、抑制开关、来源阵营和罩内判断。按 `TryPayForExplosion` 的次序，在两种 UFHI 控制器中只让 ID 最小的合格网络按 `BlastDamage → HitDome` 付款。
+1. 通过上游 `TakeImpactBlast` 取匹配的原生盾边接触及豁免控制器，普通爆炸使用爆心格中心。复用 `CoveringShields` 的激活、抑制开关、来源阵营和罩内判断。按 `TryPayForExplosion` 的次序，在三个受支持的控制器定义中只让 ID 最小的合格网络按 `BlastDamage → HitDome` 付款。
 2. 抑制成功即 Vanish 并跳过启动，CE 仍执行 `destroyAfterwards` 的原物品清理。未抑制则调用 `BeginExplosion` 登记原点、来源及包围盾。CE 继续用继承的 `AffectCell` 命中上游逐格拦截，波前存取由上游 `Explosion.ExposeData` 后缀处理。
 3. 弱表按实例去重，读档中的爆炸在 LoadingVars 标记为已启动。CE 合并重启沿用保留实例首次登记的波源，合并后即使 CE 重选 instigator 也沿用该快照。不同主爆、组件爆或殉爆各按自身来源和缩放伤害判断。防爆仍按原生 `BlastDamage` 单次结算，配对破片随本次抑制取消，免于追加扣费。例示手雷在飞行中被盾面拦截的标称输入为 536，已落地后才抑制主爆的标称输入为 56。非健康爆伤按原生规则可为 0。
 
@@ -180,9 +180,9 @@ CE 17.8 发行 DLL 的 `CompFragments.Throw` 启动 `FragRoutine`，首批破片
 
 在仓库根目录执行 `dotnet build modules/Shields/UFHI.Shields.csproj -c Release -warnaserror`。目标为 net10.0，项目只引用游戏的 Assembly-CSharp、UnityStubs、当前 CE 与 Harmony。可用 MSBuild 属性 `GameDir`、`CeDir`、`HarmonyDir` 指定各 DLL 所在目录。仅复制 `UFHI.Shields.dll` 到 `mod/Assemblies`。独立拆装单元为该 DLL 和 `mod/Patches/Shields/ATField.xml`。
 
-启动时分别绑定 Turbojet、SRA 和偏转盾。盾网从当前加载的 `ShieldGrid` 所在程序集中解析类型，绑定委托和字段。类型或签名不匹配时，对应入口给出 `[UFHI.Shields]` 警告。返射状态以 CE 弹实例为弱键，`ProjectileCE.ExposeData` 保存 `ufhiShieldsLastReflector`、`ufhiShieldsReturnCount` 和可选的 `ufhiShieldsReflectorFaction`。仅有旧控制器 ID 时，首次近防查询按同图 ID 与控制器类型找回当前阵营。原控制器已换阵营时无法还原历史阵营，查无控制器则回到原判敌。发射者和装备由 CE 序列化。CE 自身对已销毁发射者可只保留阵营，临时伤害覆盖与附伤跨读档的保留程度也受 CE 原序列化范围限制。
+启动时分别绑定 Turbojet、SRA 和偏转盾。盾网从当前加载的 `ShieldGrid` 所在程序集中解析类型，绑定委托和字段。类型或签名不匹配时，对应入口给出 `[UFHI.Shields]` 警告。返射状态以 CE 弹实例为弱键，`ProjectileCE.ExposeData` 保存 `ufhiShieldsLastReflector`、`ufhiShieldsReturnCount` 和可选的 `ufhiShieldsReflectorFaction`。仅有旧控制器 ID 时，首次近防查询按同图 ID、来源包、Def 和控制器类型找回当前阵营。原控制器已换阵营时无法还原历史阵营，查无控制器则回到原判敌。发射者和装备由 CE 序列化。CE 自身对已销毁发射者可只保留阵营，临时伤害覆盖与附伤跨读档的保留程度也受 CE 原序列化范围限制。
 
-此前 Shields 独立编译为 0 警告、0 错误，部署 DLL 与 Release 产物逐字节一致。离线核对 XML、发行程序集和输出 IL。CE 的高度引信写入点为 `IL_004e`，RayCast 循环采样存储为 `IL_0196`。补丁按方法与指令形态匹配，偏移仅供复核。两个注册表回调各有一个注册点，吸收共用一个 `InterceptProjectile` 调用点，直接 Destroy 仅在爆炸抑制处。整包 QA 的本方返射样本中，激光防空解除锁定，背包拦截弹失锁销毁，补射和误拦均为 0。[委托核对](coverage.md#L101) · [近防记录](../qa/runs/20261226T180230Z-suite-6lhaqr_1/review.md#L75)
+本次 Shields 离线独立编译（`--no-restore`）为 0 警告、0 错误，部署 DLL 与 Release 产物逐字节一致。离线核对 XML、发行程序集和输出 IL。CE 的高度引信写入点为 `IL_004e`，RayCast 循环采样存储为 `IL_0196`。补丁按方法与指令形态匹配，偏移仅供复核。两个注册表回调各有一个注册点，吸收共用一个 `InterceptProjectile` 调用点，直接 Destroy 仅在爆炸抑制处。修复前本体整包 QA 的本方返射样本中，激光防空解除锁定，背包拦截弹失锁销毁，补射和误拦均为 0。[委托核对](coverage.md#L101) · [近防记录](../qa/runs/20261226T180230Z-suite-6lhaqr_1/review.md#L75)
 
 程序集 SHA-256 前 12 位如下。
 
@@ -194,20 +194,33 @@ CE 17.8 发行 DLL 的 `CompFragments.Throw` 启动 `FragRoutine`，首批破片
 | deflectorshield.serval.integrated.dll | `84620d0b33a1` |
 | TurbojetBackpack.dll | `4eb38b88c94f` |
 | SRALib.dll | `3dcefd595989` |
-| UFHI.Shields.dll | `5ad6231bcc81` |
+| UFHI.Shields.dll | `44a020a3701c` |
+
+## UFPC 接入与 full17 异常复核
+
+**修复前的缺口。** Strict 模式下开启返射、关闭防爆，UFPC AT 的原生爆矢已接触并重定向 2 次。补丁侧 CE 5.56 FMJ 穿入 3 发，81 mm HE 在盾内造成爆伤，两组网络接触和返射均为 0，储能均为 100000 → 100000。旧桥接在上游选出网络后按两个本体 defName 筛掉了 UFPC。新 DLL 的 UFPC 路径仅完成离线核对。[矩阵报告](../qa/runs/20261227T070032Z-matrix-merge-7gukzxwm/report.md#L39) · [收尾报告](../qa/runs/20261227-full17-close-jBtnCuGD/report.md#L58) · [逐组读数](../qa/runs/20261227T062952Z-matrix-run-kqgmclgr/batch-0004/patched.log#L27104)
+
+**控制器范围。** `ShieldControllers.Supports` 检查当前实例类型与 Def 的 `thingClass` 一致，再核对来源包、defName 和类全名。本体包只接受分体控制器和本体集成 AT，UFPC 包只接受集成 `UFC_Shield_AT`。直射、高抛、高度引信、即时光束共用 `ResolveHit`，防爆付款及破片预查共用 `Payer`，均检查同一网络的 `Console`。返程碰撞豁免和旧存档的反射者阵营恢复也使用同一判定。近防查询仍按最后一次成功返射时的阵营排除本方弹。[控制器判定](../modules/Shields/DeflectorBridge.cs#L17) · [防爆付款](../modules/Shields/ExplosionBridge.cs#L40) · [近防与碰撞](../modules/Shields/ReturnFlight.cs#L112)
+
+**拦截顺序。** CE 先处理普通区域拦截器，包括 `UFC_Shield`、`UFC_ShieldM` 与 `UFC_GALO` 的地面盾等各自允许的弹种。CE 已拦截的飞行段在进入盾网回调前结束。两款 AT 共用原有回调，按原生最近入边或最高穹顶选一次。反射与防爆分别读取控制器开关，前者处理入射弹，后者针对实际发生的爆炸。UFPC 的 `UFC_ShieldBelt` 走个人涡喷盾组件。报告中的缺类型来自 `UFC_Power.xml` 第 75 行的发电机，AT 光效使用 `SRA.CompProperties_BuildingDrawExtraFourRot`。[CE 拦截顺序](../upstream/CE-source/Source/CombatExtended/CombatExtended/Projectiles/ProjectileCE.cs#L1003) · [原始错误分类](../qa/runs/20261227T070032Z-matrix-merge-7gukzxwm/report.md#L84)
+
+**无头异常。** 现有记录不足以判定分体盾或本体 AT 另有独立返射缺陷，相关用例仍按原报告保留 FAIL。
+
+- 分体盾的 FMJ 基线和补丁均在 `ready` 阶段经 `CanHitCellFromCellIgnoringRange → HighestCoverAt → ForPlant → BoundMap` 报错，发射数均为 0。补丁的 81 mm HE 有 1 次接触、重定向和反向位移，随后破片碰撞查询报植物纹理缓存异常。[基线](../qa/runs/20261227T062952Z-matrix-run-kqgmclgr/batch-0001/baseline.log#L25490) · [补丁](../qa/runs/20261227T062952Z-matrix-run-kqgmclgr/batch-0001/patched.log#L27244) · [破片栈](../qa/runs/20261227T062952Z-matrix-run-kqgmclgr/batch-0001/patched.log#L27112)
+- 本体 AT 复采记录中，补丁侧原生爆矢、FMJ、HE 分别有 2、3、1 发逆行。HE 后续的 `Fragment_Large` 查询 `BushA`，CE 抛出纹理未缓存异常。UFPC 基线也有破片异常。保留 CE 抛错及实际伤害路径。[复采报告](../qa/runs/20261227-full17-close-jBtnCuGD/report.md#L67) · [本体 AT 栈](../qa/runs/20261227T072151Z-matrix-run-nkirewp1/batch-0001/patched.log#L26925) · [UFPC 基线栈](../qa/runs/20261227T062952Z-matrix-run-kqgmclgr/batch-0004/baseline.log#L25818)
 
 ## 后续独立复核与补测
 
-将只含当前依赖和 UFHI 的 CE 基线与仅加入 Shields 单元的环境成对核对，再核完整合并版。固定地图、阵营、发射点、落点和随机条件。每次按弹体 ID 记录飞行段、控制器 ID、拦截返回值、能量差、Impact、爆炸、子弹 ID、DamageInfo 和盾后损伤。
+将只含当前依赖和 UFHI 的 CE 基线与仅加入 Shields 单元的环境成对核对，再核完整合并版。分别跑仅本体和本体加 UFPC，在纹理已缓存的环境或无植被的射线及落点区域复查。固定地图、阵营、发射点、落点和随机条件。每次按弹体 ID 记录飞行段、控制器 ID、拦截返回值、能量差、Impact、爆炸、子弹 ID、DamageInfo 和盾后损伤。
 
-1. 用 `Bullet_556x45mmNATO_FMJ` 和输入低于、等于、高于各盾门槛的直射弹分别打 AT 圆弧、分体直边和弧边。对照启停、断电、暖机、内射、同盟、严格模式、半径变化、切线、同段前置墙和跨两盾。记录模式开关、散布修正、涟漪和当次扣能。成功返射应为同 ID、原射手与武器、原 CE 穿甲输入，可命中射手，拐点没有 Impact。
+1. 用 `Bullet_556x45mmNATO_FMJ` 和输入低于、等于、高于各盾门槛的直射弹分别打两款 AT 圆弧、分体直边和弧边。对照启停、断电、暖机、内射、同盟、严格模式、半径变化、切线、同段前置墙和跨两盾。记录模式开关、散布修正、涟漪和当次扣能。UFPC 复用原矩阵 Strict 场景，逐发在命中调用前后取能量差，避开回充。标称 FMJ 预期扣 14，81 mm HE 预期扣 1000。成功返射应为同 ID、原射手与武器、原 CE 穿甲输入，可命中射手，拐点没有 Impact。
 2. 用 `Bullet_81mmMortarShell_HE` 分别落在盾外、盾内、重叠穹顶下，组合地面盾、高空盾、步行机。检查纯飞越、最高穹顶、同高平局、上一返射者豁免、A/B 双向返射、返程存取后次数上限。已由 CE 直接截走的弹体应有零次本桥扣能。吸收后继续观察完整引信周期，主爆、破片、附伤均应为零。返射弹按最终碰撞另计。
 3. 单独测 SRA、三款背包征召前后、原版盾带与可叠加组合。测阈值上下、耗尽、冷却、部分溢出、四种已知标志与其他模组自定义标志。UFHI 已知穿盾组合预期个人盾能量不变，普通伤害只传递剩余量。另对照高空盾截获已武装的 `Bullet_81mmMortarShell_HE_HFuzed` 后同 tick 的空爆入口。
 4. 原生四枪分别打空格、墙、普通区域盾、个人盾和偏转盾。对照原始命中、落空特效与穿盾基线。过载子弹补测步行机停盾恢复、关闭实物弹及其他区域盾，按弹体 ID 排除母弹 EMP 50。另测多爆炸 Beam、NorthArc、ECT、主动拦截、CE 即时与特殊引信。
 5. Odyssey 开关分开核对。四种带地面绕过标记的轨道战斗部与普通高抛弹对照，检查原生拦截器、独立盾网、爆炸抑制各自是否触发。
-6. 罩内、罩缘与罩外分别触发 CE 手雷、堆叠殉爆、主爆和组件爆。交叉切换防爆、阵营、严格模式和 CE 合并。抑制时核对单一付款盾、原物品清理和零受影响格。放行时核对来源、包围盾、跨盾波及重启或读档后的付款次数。
+6. 罩内、罩缘与罩外分别触发 CE 手雷、堆叠殉爆、主爆和组件爆。让 UFPC AT 与本体盾重叠，交叉切换防爆、阵营、严格模式和 CE 合并。抑制时核对单一付款盾、原物品清理和零受影响格。放行时核对来源、包围盾、跨盾波及重启或读档后的付款次数。
 7. 高度引信选插值前后格不同的落点，核对仅实际空爆格所在穹顶反馈、零破片。定时弹让入边与倒数归零同 tick，核对一次吸收。即时激光分别打墙前、盾后和空格，核对光效、压制终点及盾后零伤。带独立爆伤的激光应无组件爆。
 8. 固定武器倍率复查表内弹种，记录主伤、组件、破片、附伤、阈值前输入和扣能。返射成功同 tick 核对 `Position == ExactPosition.ToIntVec3()`、`LastPos == ExactPosition`，随后检查下一段方向及原射手归属。
 9. 将延时破片手雷、带 CompExplosiveCE 的弹药、仅有 detonateProjectile 的殉爆与独立投片在同格同刻交叉触发，观察首批和后续整段协程。只有成功抑制的配对组应为零投片。加入纯破片、异源、跨罩、嵌套、重叠盾和主爆与组件爆判定不同的对照，核对每次爆发仅一方付款。
-10. 让两款背包、激光防空在扫描前、已锁定、拦截弹在途或照射将满时遇到本方返射。对照敌方返射、二次返射、返程存读档、反射器销毁和拆除 Shields 的情况，逐弹核对归属、是否失锁、拦截次数、弹体存活与实际落点。
+10. 让两款背包、激光防空在扫描前、已锁定、拦截弹在途或照射将满时遇到本方 UFPC 或本体盾返射。对照敌方返射、二次返射、返程存读档、反射器销毁和拆除 Shields 的情况，逐弹核对归属、是否失锁、拦截次数、弹体存活与实际落点。
 
