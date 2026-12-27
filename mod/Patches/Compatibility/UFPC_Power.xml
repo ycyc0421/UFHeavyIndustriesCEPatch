@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <Operation Class="PatchOperationSequence">
+    <operations>
+      <li Class="PatchOperationConditional" MayRequire="kindseal.ufpc,dizhuan.sralib">
+        <xpath>Defs/ThingDef[defName="UFC_Power"]/comps/li[@Class="UFLIFB.CompProperties_BuildingDrawExtraFourRot"]</xpath>
+        <!-- Either unconditional UFLI 1.7 building indicates the native provider is present. -->
+        <match Class="PatchOperationConditional">
+          <xpath>Defs/ThingDef[defName="UFLI_Stonegambel" or defName="UFLI_HiTechResearchBench"]</xpath>
+          <nomatch Class="PatchOperationAttributeSet">
+            <xpath>Defs/ThingDef[defName="UFC_Power"]/comps/li[@Class="UFLIFB.CompProperties_BuildingDrawExtraFourRot"]</xpath>
+            <attribute>Class</attribute>
+            <value>SRA.CompProperties_BuildingDrawExtraFourRot</value>
+          </nomatch>
+        </match>
+      </li>
+    </operations>
+  </Operation>
+</Patch>
