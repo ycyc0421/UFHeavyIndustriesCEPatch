@@ -9,6 +9,7 @@ UFHI = ROOT / "upstream/UFHI/1.7"
 CE = ROOT / "upstream/CombatExtended"
 MOD = ROOT / "mod"
 MOE = "fxz.moelotlzombie.update"
+DRAGOON_ID = "KindSeal.MobileDragoon"
 
 # Bulk, range, magazine, reload seconds, CE supply. Native verbs select projectiles.
 LASER = "LaserChargePack"
@@ -158,8 +159,15 @@ class Patch:
         self.operation = operation
         self.groups = defaultdict(list)
 
-    def conditional(self, xpath):
-        check = ET.SubElement(self.root, self.operation, Class="PatchOperationConditional")
+    def conditional(self, xpath, *, may_require=None):
+        if may_require:
+            # 1.7 filters MayRequire on List<PatchOperation> entries in
+            # DirectXmlToObject.ListFromXml, not on top-level Operations.
+            sequence = ET.SubElement(self.root, self.operation, Class="PatchOperationSequence")
+            check = ET.SubElement(ET.SubElement(sequence, "operations"), "li",
+                                  Class="PatchOperationConditional", MayRequire=may_require)
+        else:
+            check = ET.SubElement(self.root, self.operation, Class="PatchOperationConditional")
         ET.SubElement(check, "xpath").text = xpath
         match = ET.SubElement(check, "match", Class="PatchOperationSequence")
         return Patch(ET.SubElement(match, "operations"), "li")
@@ -168,6 +176,10 @@ class Patch:
         op = ET.SubElement(self.root, self.operation, Class="PatchOperation" + action)
         ET.SubElement(op, "xpath").text = xpath
         ET.SubElement(op, "value").append(ET.fromstring(value))
+
+    def remove(self, xpath):
+        op = ET.SubElement(self.root, self.operation, Class="PatchOperationRemove")
+        ET.SubElement(op, "xpath").text = xpath
 
     def collect(self, name, action, path, value):
         self.groups[action, path, value].append(name)
@@ -320,6 +332,28 @@ def rounds(patch, defs, rows):
                               f"<armorPenetration>{pen}</armorPenetration>")
 
 
+def shoulder_cannon(patch):
+    # The optional package can be present with older or conflicting definitions.
+    # Resolve the verb and its shell uniquely before adding either missing field.
+    apparel = group_xpath(["KTMD_Apparel_ShoulderCannon"])
+    shell = group_xpath(["Proj_203mm"])
+    parent = 'ThingDef[@Name="BaseIncendiaryProjectile_KTarmor"][@ParentName="BaseGrenadeProjectile"]'
+    shoulder = patch.conditional(
+        apparel + '[last()=1][@ParentName="DMS_ModuleApparelAttachment"]'
+        '/verbs/li[verbClass="Verb_LaunchProjectileStatic"]'
+        '/defaultProjectile[.="Proj_203mm"]', may_require=DRAGOON_ID)
+    linked = shoulder.conditional(
+        shell + '[last()=1][@ParentName="BaseIncendiaryProjectile_KTarmor"]'
+        f'[../{parent}[not(thingClass)]]'
+        '[not(thingClass) or thingClass="Projectile_Explosive" or thingClass="Verse.Projectile_Explosive"]'
+        '[count(projectile)=1]/projectile[not(@Class)][damageDef="Bomb"]')
+    linked.conditional(shell + "[not(thingClass)]").change(
+        "Add", shell, "<thingClass>Projectile_Explosive</thingClass>")
+    linked.conditional(shell + f"[not(../{parent}/projectile/explosionDamageFalloff)]"
+                       "/projectile[not(explosionDamageFalloff)]").change(
+        "Add", shell + "/projectile", "<explosionDamageFalloff>false</explosionDamageFalloff>")
+
+
 def build():
     defs = index(UFHI / "Defs", "ThingDef")
     ammo = index(CE / "Defs/Ammo", "ThingDef")
@@ -327,11 +361,15 @@ def build():
     weapons = Patch(ET.Element("Patch"))
     guns(weapons, defs, ammo, sets)
     weapons.flush()
+    # TryCastNextBurstShot plays only the tail on camera. The shared silent
+    # sound has map subsounds and is valid for the cast and explosion.
+    tail = group_xpath(["KT_Main_battlewalker_war_tramples"]) + '/verbs/li/soundCastTail[.="KTNONESOUND"]'
+    weapons.conditional(tail).remove(tail)
+
     projectiles = Patch(ET.Element("Patch"))
     # UFHI declares the field twice. Keep the final explicit value (1.5).
     assert [v.text for v in defs["Proj_plasmabullet"].findall("projectile/stoppingPower")] == ["5", "1.5"]
-    remove = ET.SubElement(projectiles.root, "Operation", Class="PatchOperationRemove")
-    ET.SubElement(remove, "xpath").text = group_xpath(["Proj_plasmabullet"]) + "/projectile/stoppingPower[1]"
+    projectiles.remove(group_xpath(["Proj_plasmabullet"]) + "/projectile/stoppingPower[1]")
     regular = ROUNDS.copy()
     rune = "Bullet_KT_MoeLotl_Gatling"
     optional = projectiles.conditional(group_xpath(["KT_MoeLotl_Gatling"]))
@@ -339,6 +377,8 @@ def build():
     optional.flush()
     rounds(projectiles, defs, regular)
     projectiles.flush()
+
+    shoulder_cannon(projectiles)
 
     support = Patch(ET.Element("Patch"))
     # Heat alone does not enable CE's ambient formula.
@@ -378,7 +418,8 @@ if __name__ == "__main__":
         data = ET.tostring(root, encoding="utf-8", xml_declaration=True) + b"\n"
         path = MOD / filename
         if args.write:
-            path.write_bytes(data)
+            if not path.exists() or path.read_bytes() != data:
+                path.write_bytes(data)
         elif path.read_bytes() != data:
             raise SystemExit(f"Out of date: {filename}")
         print(filename, len(root), "top-level entries")

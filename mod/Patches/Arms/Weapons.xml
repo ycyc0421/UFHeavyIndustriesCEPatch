@@ -712,4 +712,14 @@
       </li>
     </value>
   </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="KT_Main_battlewalker_war_tramples"]/verbs/li/soundCastTail[.="KTNONESOUND"]</xpath>
+    <match Class="PatchOperationSequence">
+      <operations>
+        <li Class="PatchOperationRemove">
+          <xpath>Defs/ThingDef[defName="KT_Main_battlewalker_war_tramples"]/verbs/li/soundCastTail[.="KTNONESOUND"]</xpath>
+        </li>
+      </operations>
+    </match>
+  </Operation>
 </Patch>

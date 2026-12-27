@@ -878,4 +878,48 @@
       <armorPenetration>300</armorPenetration>
     </value>
   </Operation>
+  <Operation Class="PatchOperationSequence">
+    <operations>
+      <li Class="PatchOperationConditional" MayRequire="KindSeal.MobileDragoon">
+        <xpath>Defs/ThingDef[defName="KTMD_Apparel_ShoulderCannon"][last()=1][@ParentName="DMS_ModuleApparelAttachment"]/verbs/li[verbClass="Verb_LaunchProjectileStatic"]/defaultProjectile[.="Proj_203mm"]</xpath>
+        <match Class="PatchOperationSequence">
+          <operations>
+            <li Class="PatchOperationConditional">
+              <xpath>Defs/ThingDef[defName="Proj_203mm"][last()=1][@ParentName="BaseIncendiaryProjectile_KTarmor"][../ThingDef[@Name="BaseIncendiaryProjectile_KTarmor"][@ParentName="BaseGrenadeProjectile"][not(thingClass)]][not(thingClass) or thingClass="Projectile_Explosive" or thingClass="Verse.Projectile_Explosive"][count(projectile)=1]/projectile[not(@Class)][damageDef="Bomb"]</xpath>
+              <match Class="PatchOperationSequence">
+                <operations>
+                  <li Class="PatchOperationConditional">
+                    <xpath>Defs/ThingDef[defName="Proj_203mm"][not(thingClass)]</xpath>
+                    <match Class="PatchOperationSequence">
+                      <operations>
+                        <li Class="PatchOperationAdd">
+                          <xpath>Defs/ThingDef[defName="Proj_203mm"]</xpath>
+                          <value>
+                            <thingClass>Projectile_Explosive</thingClass>
+                          </value>
+                        </li>
+                      </operations>
+                    </match>
+                  </li>
+                  <li Class="PatchOperationConditional">
+                    <xpath>Defs/ThingDef[defName="Proj_203mm"][not(../ThingDef[@Name="BaseIncendiaryProjectile_KTarmor"][@ParentName="BaseGrenadeProjectile"]/projectile/explosionDamageFalloff)]/projectile[not(explosionDamageFalloff)]</xpath>
+                    <match Class="PatchOperationSequence">
+                      <operations>
+                        <li Class="PatchOperationAdd">
+                          <xpath>Defs/ThingDef[defName="Proj_203mm"]/projectile</xpath>
+                          <value>
+                            <explosionDamageFalloff>false</explosionDamageFalloff>
+                          </value>
+                        </li>
+                      </operations>
+                    </match>
+                  </li>
+                </operations>
+              </match>
+            </li>
+          </operations>
+        </match>
+      </li>
+    </operations>
+  </Operation>
 </Patch>

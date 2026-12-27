@@ -1,11 +1,19 @@
 """Offline XML and assembly inspection. Never execute the game or load saves."""
+import argparse
 from copy import deepcopy
 from itertools import product
+import os
+from pathlib import Path
 import re
 import subprocess
 import xml.etree.ElementTree as ET
 
-from definitions import CE, GUNS, MOD, MOE, MOUNTS, ORBITAL, RESTORE, ROOT, ROUNDS, UFHI, build, index, supply_def
+from definitions import (CE, DRAGOON_ID, GUNS, MOD, MOE, MOUNTS, ORBITAL, RESTORE, ROOT,
+                         ROUNDS, UFHI, build, index, supply_def)
+
+WORKSHOP = Path(os.environ.get("RIMWORLD_WORKSHOP") or Path.home() / ".local/share/Steam/steamapps/workshop/content/294100")
+DRAGOON = WORKSHOP / "3569644276/Defs"
+UFPC = WORKSHOP / "3698316804/1.7/Defs"
 
 NATIVE = {
     "KT_Pistol", "KT_SMG", "KT_HSMG", "KT_AR", "KT_Analnail", "KT_SealRailgun",
@@ -29,20 +37,31 @@ def select(root, path):
         yield matches[0] if matches else None
 
 
-def apply(root, operations, checks, generic):
+def apply(root, operations, checks, generic, packages):
     for op in operations:
+        if op.get("MayRequire"):
+            assert op.tag == "li" and operations.tag == "operations"
+            if op.get("MayRequire") not in packages:
+                continue
         kind = op.get("Class")
+        if kind == "PatchOperationSequence":
+            apply(root, op.find("operations"), checks, generic, packages)
+            continue
         if kind == "CombatExtended.PatchOperationSettingsConditional":
             assert op.findtext("settingName") == "genericAmmo"
             if generic:
-                apply(root, op.find("match/operations"), checks, generic)
+                apply(root, op.find("match/operations"), checks, generic, packages)
             continue
         path = op.findtext("xpath")
-        nodes = list(select(root, path))
         if kind == "PatchOperationConditional":
-            if nodes[0] is not None:
-                apply(root, op.find("match/operations"), checks, generic)
+            # Evaluate XPath 1.0 guards against the document at this step.
+            result = subprocess.check_output(["xmllint", "--xpath", f"boolean(/{path})", "-"],
+                                             input=ET.tostring(root, encoding="utf-8"))
+            assert result.strip() in (b"true", b"false"), path
+            if result.strip() == b"true":
+                apply(root, op.find("match/operations"), checks, generic, packages)
             continue
+        nodes = list(select(root, path))
         assert None not in nodes, path
         checks.append(f"count(/{path})={len(nodes)}")
         for node in nodes:
@@ -124,7 +143,16 @@ def verify_assemblies():
         assert f"Class UFHICE.NativeArms.{name}\n" in native, name
 
     game = ROOT / "game/Assembly-CSharp.dll"
+    burst = inspect(game, "-t", "Verse.Verb")
+    assert "verbProps.soundCast.PlayOneShot(" in burst
+    assert "verbProps.soundCastTail.PlayOneShotOnCamera(" in burst
+    assert "virtual int ShotsPerBurst => 1;" in burst and "burstShotsLeft = ShotsPerBurst;" in burst
     verb = inspect(game, "-t", "Verse.Verb_LaunchProjectile")
+    static = inspect(game, "-t", "Verse.Verb_LaunchProjectileStatic")
+    assert "class Verb_LaunchProjectileStatic : Verb_LaunchProjectile" in static
+    assert "class Verb_LaunchProjectile : Verb" in verb
+    assert "override int ShotsPerBurst" not in verb + static
+    assert "override int ShotsPerBurst => base.BurstShotCount;" in inspect(game, "-t", "Verse.Verb_Shoot")
     assert verb.index("UsedOnce()") < verb.index("(Projectile)GenSpawn.Spawn") < verb.index(".Launch(")
     explosive = inspect(game, "-t", "Verse.Projectile_Explosive")
     assert "ThingDef weapon = equipmentDef" in explosive and "ThingDef projectile = def" in explosive
@@ -236,9 +264,11 @@ def verify_equipment(things):
     assert [plasma.findtext(k) for k in ("damageAmountBase", "explosionRadius", "armorPenetrationBase",
                                         "armorPenetrationBlunt")] == ["100", "3.5", "130", "40"]
     assert plasma.findtext("damageDef") == "KTBLUEBomb" and plasma.findtext("flyOverhead") == "false"
-    for name in ("Proj_120mm", "Proj_plasmabullet", "Proj_KT_AGT_AP", "Proj_kt_doommissile"):
-        assert things[name].findtext("thingClass") == "Projectile_Explosive"
-        assert things[name].findtext("projectile/explosionDamageFalloff") == "false"
+    for name, thing in things.items():
+        if thing.get("ParentName") in RESTORE:
+            assert thing.findtext("thingClass") == RESTORE[thing.get("ParentName")], name
+            if thing.get("ParentName") == "BaseIncendiaryProjectile_KTarmor":
+                assert thing.findtext("projectile/explosionDamageFalloff") == "false", name
     for name, ticks in (("TurbojetBackpack_Armed", "720"), ("TurbojetBackpack_kindseal", "480")):
         comp = things[name].find('comps/li[@Class="TurbojetBackpack.CompProperties_InterceptorSystem"]')
         assert comp.findtext("checkInterval") == ticks and comp.findtext("burstCount") == "1"
@@ -251,11 +281,109 @@ def verify_equipment(things):
     assert stage.findtext("armorPenetration") == "180"
 
 
-def verify(odyssey, moe, generic):
+def verify_shoulder_guards(patches):
+    if DRAGOON.is_dir():
+        assert ET.parse(DRAGOON.parent / "About/About.xml").findtext("packageId") == DRAGOON_ID
+    operation, = [op for op in patches if any("Proj_203mm" in x.text for x in op.iter("xpath"))]
+    assert operation.find("operations/li").get("MayRequire") == DRAGOON_ID
+    # Minimal raw nodes also exercise the guards without a local Dragoon install.
+    source = """<Defs>
+      <ThingDef Name="BaseIncendiaryProjectile_KTarmor" ParentName="BaseGrenadeProjectile"/>
+      <ThingDef ParentName="DMS_ModuleApparelAttachment">
+        <defName>KTMD_Apparel_ShoulderCannon</defName>
+        <verbs><li><verbClass>Verb_LaunchProjectileStatic</verbClass>
+          <defaultProjectile>Proj_203mm</defaultProjectile></li></verbs>
+      </ThingDef>
+      <ThingDef ParentName="BaseIncendiaryProjectile_KTarmor">
+        <defName>Proj_203mm</defName><projectile><damageDef>Bomb</damageDef></projectile>
+      </ThingDef>
+    </Defs>"""
+
+    def check(root, expected, packages=(DRAGOON_ID,)):
+        before = ET.tostring(root)
+        checks = []
+        apply(root, [operation], checks, False, packages)
+        assert len(checks) == expected, checks
+        after = ET.tostring(root)
+        if not expected:
+            assert after == before
+        apply(root, [operation], checks, False, packages)
+        assert len(checks) == expected and ET.tostring(root) == after
+
+    check(ET.fromstring(source), 0, packages=("Aoba.DeadManSwitch.MobileDragoon",))
+    for index in range(3):
+        missing = ET.fromstring(source)
+        missing.remove(missing[index])
+        check(missing, 0)
+        if index:
+            duplicate = ET.fromstring(source)
+            duplicate.append(deepcopy(duplicate[index]))
+            check(duplicate, 0)
+    for old, new in (("Verb_LaunchProjectileStatic", "Verb_Shoot"),
+                     ("DMS_ModuleApparelAttachment", "OtherApparel"),
+                     ("BaseGrenadeProjectile", "OtherBase"),
+                     ('ParentName="BaseIncendiaryProjectile_KTarmor"', 'ParentName="OtherShell"'),
+                     ("<projectile>", '<projectile Class="Other.Properties">'),
+                     ("<damageDef>Bomb", "<damageDef>EMP"),
+                     ("<defaultProjectile>Proj_203mm", "<defaultProjectile>Other")):
+        check(ET.fromstring(source.replace(old, new)), 0)
+    for cls, falloff in product((None, "Projectile_Explosive", "Other.Shell"), (None, "true", "false")):
+        root = ET.fromstring(source)
+        shell = root[-1]
+        if cls:
+            ET.SubElement(shell, "thingClass").text = cls
+        if falloff:
+            ET.SubElement(shell.find("projectile"), "explosionDamageFalloff").text = falloff
+        check(root, 0 if cls == "Other.Shell" else (cls, falloff).count(None))
+        assert shell.findtext("thingClass") == (cls or "Projectile_Explosive")
+        assert shell.findtext("projectile/explosionDamageFalloff") == (
+            falloff if cls == "Other.Shell" else falloff or "false")
+    print("Shoulder: package, identity, upstream overrides and repeat application verified")
+
+
+def verify_shoulder(things, original):
+    apparel = things["KTMD_Apparel_ShoulderCannon"]
+    verb = apparel.find("verbs/li")
+    assert verb.findtext("verbClass") == "Verb_LaunchProjectileStatic"
+    assert verb.findtext("defaultProjectile") == "Proj_203mm"
+    assert [verb.findtext(k) for k in ("minRange", "range", "burstShotCount", "forcedMissRadius")] == [
+        "35", "150", "2", "1.5"]
+    reloadable = apparel.find('comps/li[@Class="CompProperties_ApparelReloadable"]')
+    assert [reloadable.findtext(k) for k in ("ammoDef", "maxCharges", "ammoCountPerCharge", "baseReloadTicks")] == [
+        "ComponentSpacer", "4", "1", "60"]
+    shell = deepcopy(things["Proj_203mm"])
+    assert shell.get("ParentName") == "BaseIncendiaryProjectile_KTarmor"
+    # verify_equipment checks both overrides. All other fields must match upstream.
+    shell.remove(shell.find("thingClass"))
+    shell.find("projectile").remove(shell.find("projectile/explosionDamageFalloff"))
+    assert ET.tostring(shell) == ET.tostring(original["Proj_203mm"])
+
+
+def verify_payloads(things, original):
+    # Only the first physical stage's penetration changes. Compare entire
+    # extensions, including EMP, stun, explosion filters and post-effects.
+    for name, ap in (("KT_FlyOver_Bomber_bullet", "135"), ("Bullet_OrbitalBombardment_Eden", "1200"),
+                     ("KT_Main_battlewalker_EMPlauncher_BULLET", None),
+                     ("KT_Bullet_Main_battlewalker_war_tramples", "180")):
+        if name not in things:
+            continue
+        before = original[name]
+        assert before.findtext("useHitPoints") == things[name].findtext("useHitPoints")
+        extensions = deepcopy(before.find("modExtensions"))
+        if ap:
+            extensions.find(".//multiexplosions/li/armorPenetration").text = ap
+        assert ET.tostring(extensions) == ET.tostring(things[name].find("modExtensions")), name
+
+
+def verify(files, odyssey, moe, generic, dragoon, ufpc):
     root = ET.Element("Defs")
     folders = [UFHI / "Defs"]
     if odyssey:
         folders.append(UFHI / "Odyssey/Defs")
+    if dragoon:
+        folders.append(DRAGOON)
+    if ufpc:
+        folders.append(UFPC)
     for folder in folders:
         for path in folder.rglob("*.xml"):
             for node in ET.parse(path).getroot():
@@ -272,7 +400,7 @@ def verify(odyssey, moe, generic):
 
     things = {d.findtext("defName"): d for d in root.findall("ThingDef") if d.find("defName") is not None}
     original = deepcopy(things)
-    ammo = {d.findtext("defName"): d for d in ET.parse(MOD / "Defs/Arms/Ammo.xml").getroot()
+    ammo = {d.findtext("defName"): d for d in ET.fromstring(files["Defs/Arms/Ammo.xml"])
             if moe or d.get("MayRequire") != MOE}
     root.extend(ammo.values())
     by_source = {d.findtext("defName") for folder in ("ThingDefs_Items", "ThingDefs_Races", "Ability")
@@ -283,8 +411,10 @@ def verify(odyssey, moe, generic):
     assert by_source == expected, by_source ^ expected
     raw = ET.tostring(root, encoding="utf-8")
     checks = []
-    for path in sorted((MOD / "Patches/Arms").glob("*.xml")):
-        apply(root, ET.parse(path).getroot(), checks, generic)
+    packages = {DRAGOON_ID} if dragoon else set()
+    for path in sorted(files):
+        if path.startswith("Patches/Arms/"):
+            apply(root, ET.fromstring(files[path]), checks, generic, packages)
     # Cross-check actual XPath 1.0 against upstream, independently of ElementTree's subset.
     for start in range(0, len(checks), 50):
         expr = " and ".join(checks[start:start + 50])
@@ -292,8 +422,16 @@ def verify(odyssey, moe, generic):
         assert result.strip() == b"true", expr
 
     affected = {k for k in things if ET.tostring(original[k]) != ET.tostring(things[k])}
+    if dragoon:
+        verify_shoulder(things, original)
+        affected.remove("Proj_203mm")
     assert affected == guns | MOUNTS.keys() | rounds.keys() | {"FreeElectronOrbitalLaserBeam"}
     verify_equipment(things)
+    verify_payloads(things, original)
+    camera_tails = ET.parse(ROOT / "game/Data/Core/Defs/SoundDefs/World_Oneshots_Tails.xml")
+    valid = {sound.findtext("defName") for sound in camera_tails.findall("SoundDef")
+             if any(v.text.lower() == "true" for v in sound.findall("subSounds/li/onCamera"))}
+    assert {tail.text for tail in root.iter("soundCastTail")} <= valid
     flame = root.find('DamageDef[defName="FreeElectronLaserFlame"]')
     assert flame.findtext("armorCategory") == "Heat"
     assert flame.findtext('modExtensions/li[@Class="CombatExtended.DamageDefExtensionCE"]/isAmbientDamage') == "true"
@@ -331,6 +469,9 @@ def verify(odyssey, moe, generic):
         assert verb.findtext("defaultProjectile") in rounds
         before = original[name].find("verbs/li")
         before.find("range").text = verb.findtext("range")
+        if name == "KT_Main_battlewalker_war_tramples":
+            assert before.findtext("soundCastTail") == before.findtext("soundCast") == "KTNONESOUND"
+            before.remove(before.find("soundCastTail"))
         assert ET.tostring(before) == ET.tostring(verb), name
         users = weapon.findall('comps/li[@Class="CombatExtended.CompProperties_AmmoUser"]')
         if name in MOUNTS or name == "KT_Sniperknife":
@@ -378,15 +519,30 @@ def verify(odyssey, moe, generic):
     assert [shared.findtext(k) for k in ("damageDef", "damageAmountBase", "explosionRadius")] == ["Bomb", "25", "1"]
     for carrier in root.findall("ThingDef"):
         if carrier.findtext("thingClass") == "SRA.FlyOver":
-            assert all(p.text in rounds for p in carrier.findall(".//projectileDef"))
-    print(f"Odyssey={odyssey} MoeLotl={moe} GenericAmmo={generic}: {len(checks)} operations, "
-          f"{len(guns)} portable, {len(MOUNTS)} mounted, {len(rounds)} projectile defs")
+            payloads = [p.text for p in carrier.findall(".//projectileDef")]
+            if carrier.findtext("defName") == "UFC_FlyOver_AX":
+                # UFPC supplies its own cannon shell and reuses the UFHI rocket.
+                assert payloads == ["UFC_Bullet_FlyOver_AX", "KT_Bullet_FlyOver_AX_rocket"]
+                assert things[payloads[0]].findtext("thingClass") == "Projectile_Explosive"
+                assert payloads[1] in rounds
+            else:
+                assert all(name in rounds for name in payloads)
+    print(f"Odyssey={odyssey} MoeLotl={moe} GenericAmmo={generic} Dragoon={dragoon} UFPC={ufpc}: "
+          f"{len(checks)} operations, {len(guns)} portable, {len(MOUNTS)} mounted, "
+          f"{len(rounds)} native rounds, {int(dragoon)} shoulder projectile")
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--generated", action="store_true", help="Inspect generated Arms XML in memory before writing")
+    args = parser.parse_args()
+    files = {}
     for name, tree in build().items():
         ET.indent(tree, space="  ")
-        assert ET.tostring(tree, encoding="utf-8", xml_declaration=True) + b"\n" == (MOD / name).read_bytes()
+        files[name] = ET.tostring(tree, encoding="utf-8", xml_declaration=True) + b"\n"
+        if not args.generated:
+            assert files[name] == (MOD / name).read_bytes(), name
+    verify_shoulder_guards(ET.fromstring(files["Patches/Arms/Projectiles.xml"]))
     for parent, core, patch, changed in (
         ("BaseProjectileNeolithic", "RangedNeolithic", "Weapons_RangedNeolithic", "BulletCE"),
         ("BaseGrenadeProjectile", "RangedIndustrialGrenades", "Weapons_Grenades", "ProjectileCE_Explosive"),
@@ -407,5 +563,7 @@ if __name__ == "__main__":
     verify_native(weapons)
     verify_heavy_loads(weapons)
     verify_assemblies()
-    for options in product((False, True), repeat=3):
-        verify(*options)
+    switches = (False, True)
+    for options in product(switches, switches, switches, switches if DRAGOON.is_dir() else (False,),
+                           switches if UFPC.is_dir() else (False,)):
+        verify(files, *options)
