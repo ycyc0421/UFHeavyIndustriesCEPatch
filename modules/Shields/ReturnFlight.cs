@@ -121,8 +121,7 @@ internal sealed class ReturnFlight
             flight.reflectorFactionId = -1;
             foreach (var thing in shot.Map.listerThings.AllThings)
             {
-                if (thing.thingIDNumber != flight.lastController ||
-                    thing.def.defName is not ("KT_ATFieldGenerator" or "DeflectorShieldController"))
+                if (thing.thingIDNumber != flight.lastController || !ShieldControllers.Supports(thing))
                     continue;
                 flight.reflectorFactionId = thing.Faction?.loadID ?? -1;
                 break;
@@ -144,8 +143,8 @@ internal sealed class ReturnFlight
     // CE's canTargetSelf handles the original shooter independently.
     private static bool AllowCollision(ProjectileCE __instance, Thing __0, ref float __1, ref bool __result)
     {
-        if (__0?.def?.defName is not ("KT_ATFieldGenerator" or "DeflectorShieldController") ||
-            !Flights.TryGetValue(__instance, out var flight) || flight.lastController != __0.thingIDNumber)
+        if (__0 == null || !Flights.TryGetValue(__instance, out var flight) ||
+            flight.lastController != __0.thingIDNumber || !ShieldControllers.Supports(__0))
             return true;
 
         __1 = -1f;

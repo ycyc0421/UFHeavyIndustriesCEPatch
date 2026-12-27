@@ -12,6 +12,30 @@ using Vector3 = UnityEngine.Vector3;
 
 namespace UFHI.Shields;
 
+// UFPC uses UFHI's own IntegratedGenerator. The owning pack on the loaded
+// ThingDef distinguishes the optional shield from unrelated users of the class.
+internal static class ShieldControllers
+{
+    private const string Integrated = "IntegratedDeflectorShields.IntegratedGenerator";
+    private const string Split = "DeflectorShields.DeflectorShieldController";
+
+    internal static bool Supports(Thing building)
+    {
+        if (building?.def is not { } def || def.thingClass != building.GetType())
+            return false;
+
+        string owner = def.modContentPack?.PackageIdPlayerFacing;
+        return (def.defName, def.thingClass.FullName) switch
+        {
+            ("KT_ATFieldGenerator", Integrated) or ("DeflectorShieldController", Split) =>
+                string.Equals(owner, "KindSeal.LOL", StringComparison.OrdinalIgnoreCase),
+            ("UFC_Shield_AT", Integrated) =>
+                string.Equals(owner, "Kindseal.UFPC", StringComparison.OrdinalIgnoreCase),
+            _ => false
+        };
+    }
+}
+
 // UFHI's span and network types are internal. Bind their actual signatures once,
 // so a miss on the per-tick path needs neither Invoke nor an object[] allocation.
 internal sealed partial class DeflectorBridge<TGrid, TSpan, TNetwork, TController, TRim>
@@ -85,7 +109,7 @@ internal sealed partial class DeflectorBridge<TGrid, TSpan, TNetwork, TControlle
     private TController Controller(TNetwork network)
     {
         if (network != null && consoleField.GetValue(network) is TController console &&
-            console.def.defName is "KT_ATFieldGenerator" or "DeflectorShieldController")
+            ShieldControllers.Supports(console))
             return console;
         return null;
     }

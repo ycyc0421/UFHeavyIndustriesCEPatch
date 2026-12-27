@@ -7,4 +7,15 @@
       <xpath>Defs/ThingDef[defName="KT_ATFieldGenerator" and thingClass="IntegratedDeflectorShields.IntegratedGenerator"]/thingClass[.="ATFieldGenerator.Building_ATFieldGenerator"]</xpath>
     </match>
   </Operation>
+  <!-- MayRequire is evaluated on list entries when Verse reads the sequence. -->
+  <Operation Class="PatchOperationSequence">
+    <operations>
+      <li Class="PatchOperationConditional" MayRequire="KindSeal.LOL,Kindseal.UFPC">
+        <xpath>Defs/ThingDef[defName="UFC_Shield_AT" and thingClass="IntegratedDeflectorShields.IntegratedGenerator"]/thingClass[.="ATFieldGenerator.Building_ATFieldGenerator"]</xpath>
+        <match Class="PatchOperationRemove">
+          <xpath>Defs/ThingDef[defName="UFC_Shield_AT" and thingClass="IntegratedDeflectorShields.IntegratedGenerator"]/thingClass[.="ATFieldGenerator.Building_ATFieldGenerator"]</xpath>
+        </match>
+      </li>
+    </operations>
+  </Operation>
 </Patch>
