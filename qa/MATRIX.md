@@ -1,5 +1,128 @@
 # 实机回归矩阵
 
+## 批量武器矩阵
+
+实机门禁默认关闭。只有本会话 Lead 明确指定负责人、整包、组合、场景和弹药设置后，才可通过唯一入口执行对应范围。清单 active 是数据状态，候选场景是技术筛选，历史放行、离线计划、重跑清单和示例均无实机授权效力。
+
+### 本轮离线核对与专项选择
+
+`list`、`plan`、`prepare`、`run` 在选择时根据实际 XML 重算 JSON 和 MD，核对全部产品 XML 的逐文件哈希。冻结后再按副本重算，任何漂移都会阻断。旧日志按原审计版本回放。更新清单需在产品文件稳定后执行 `python3 -B qa/weapons/catalog.py`，再运行下列只读命令。
+
+```sh
+python3 -B qa/weapons/catalog.py --check
+python3 -B qa/run.py matrix list --closeout fire
+python3 -B qa/run.py matrix list --defName KTMD_Apparel_ShoulderCannon,UFC_Shotgunaxe_black
+python3 -B qa/run.py matrix list --id dragoon.melee.KTMD_ENERGYSword.KTMD_Apparel_ENERGYSword.tool5 --scenario basic,deflect,riposte
+```
+
+第五式 basic 要求实装挥击、一次主靶直击、单次扇区爆炸、下一 tick 或更晚的次靶结算与两靶正伤。另选 deflect 让两名靶员实际穿戴星卫甲盔，分别检查直击和延时扇区在 CE 高锐甲层发生全偏转，核对剑归属、锐穿 55、返回 Blunt 和引用穿透值均为 34 MPa。riposte 为受控 CE DoParry 反击分支，预置实际可用第五式到选招缓存，要求 CE 取回同招、原生执行一次及双靶正伤。自然招架与反击概率仍待实测。两项专项须显式选取，常规 all 仍为五种场景。
+
+### 上轮 23 条缺口复验
+
+从 [上轮 active.csv](runs/20261227-full17-close-jBtnCuGD/active.csv) 取没有补丁通过记录的 23 个 ID。[选择器](closeout.py) 校验来源 SHA-256、441 个唯一 ID、现行目录状态与载体、工具、模式等身份。full17 共 43 个 ID 与场景组合，其中 23 条原缺口和 20 条独立对照。core11 共 23 组，其中 8 条原缺口和 15 条对照，另 20 组在 `profile_excluded` 列出。每个场景单独计分，保留同 ID 的历史结果和不同 seed 的全部失败。
+
+```sh
+python3 -B qa/run.py matrix list --closeout gaps
+python3 -B qa/run.py matrix plan --profile full17 --closeout all --batch-size 12
+python3 -B qa/run.py matrix plan --profile core11 --closeout all --batch-size 12
+python3 -B qa/run.py matrix list --closeout gear --defName KT_Apparel_PE2_Core
+python3 -B qa/run.py matrix list --closeout shield --scenario exposed
+python3 -B qa/run.py matrix list --closeout emp --scenario emp2,emp3
+python3 -B qa/run.py matrix prepare --profile full17 --closeout all --patch-sha256 "$PACKAGE_SHA256"
+python3 -B qa/run.py matrix plan --retry "$RUN" --retry-only failed --patch-sha256 "$PACKAGE_SHA256"
+```
+
+`--closeout all` 可拆为 `gaps`、`controls`，或下表七组。可与现有精确过滤条件取交集。发电机是独立可选实例，使用 `--active` 会排除它。常规目录与五场景展开仍按原定义。离线 plan 和 prepare 默认读 integration-manifest.json 的 patch_fingerprint。新包实机命令须在本会话明确放行后由负责人将 prepare 换为 run，显式传授权的 64 位小写整包指纹。实机省略参数时只匹配旧版 bba14b5a…。新包严格要求旧 22 文件及 Gear/Dragoon.xml、Gear/UFPC.xml、Compatibility/UFPC_Power.xml 三个补丁、清单逐文件相等和冻结前后哈希一致。既有门禁、串行阶段、挂载和资源限制同下。每侧启动前另查磁盘余量。事件摘要限制样本数，保留原始日志。
+
+| 组 | 真实触发与判据 |
+| --- | --- |
+| gear | 选择佩戴或主武器的原生可用动作，走 Pawn_MeleeVerbs.TryMeleeAttack 并查实际 cast、按受害者单次结算和正伤害，范围攻击须击伤两靶。龙骑兵从模块物品经 Conversion 穿戴并登记，使用 EquipModuleWeapon。PE2 四工具分别验证绑定和卸下后解除。肩炮保留 XML 连发 2 和原生 ShotsPerBurst 1 的已知差异。basic 连下四道独立命令，每次换靶，验证 UsedOnce 扣一、唯一 203mm、一次半径 12 的 Bomb 与新靶正伤，再验空仓拒发和四个高级零部件重装恢复。 |
+| shield | 三种控制器各跑启用 basic 和关闭 exposed，分别用原生爆矢、5.56、81mm 实射。核对内墙 HP、实际伤害、每次 SpendOnHit 前后余额和费用、接触、同弹身份与逆向位移。exposed 须内靶受正伤且零拦截。计分取三次最差。81mm 区分爆炸开始、Throw、计划大/小破片 16/25 和跨帧实际 Launch，跟踪至飞行结束。 |
+| fire | 快子 basic 保留伤害判据。fragile 三张独立图在易燃地面验证实际 Fire 入图、移除后点火检查、后续射击和原有全部断言。三次合计还须自然触发带父对象的人靶附火，补丁侧须看到 AttachBeamFire 合法转交和受伤离图人靶拒绝，缺项见 *_beam_missing。bare 只向无人无靶木地板发射 60 步，记录 groundFlag 和地面火焰，缺火记 BLOCKED。 |
+| power | full17 另测 qa.ufpc.UFC_Power.instance。双方按批记录缺类次数和首行，期望 1 → 0。实际建造检查绘制组件、无燃料零输出、吞掉一枚反粒子弹后真实 tick 输出 250000。实例证据独立于加载差分。 |
+| emp | 主步行机机械师实控，basic 和两个固定独立种子 emp2、emp3，另有两型机体和 UFPC 切换枪。记录爆心、半径、到原瞄点距离、同靶 EMP 输入和正时长眩晕 tick。保持原弹道、命中率和靶位。 |
+| salvo | 轰炸机和轨道重炮分别对照支援舰、通信塔。stageTotals 依次为配置、回调、生成、开始数。roundLoss 记录首六枚不完整弹的发射、受爆来源、伤害、销毁和分段数，保留首栈。缺阶段仍阻塞，错序仍失败。 |
+| stomp | 三种机体用监督关系建立敌对靶，检查真实两发和两次爆炸、正伤害及 KTNONESOUND 报错。 |
+
+CSV 的 `*_ce_bounds` 依据 CE BoundsInjector.BoundMap 栈标明破片、AI 等来源，`*_ufpc_load_errors` 为所在侧整批的缺类次数，同一批只统计一次。Bounds 异常仍判失败，异步未能归行的异常仍阻断阶段。按 `--retry` 回放同版本已审计配对，跨产品和跨探针结果分别保留。
+
+### 离线选择
+
+从仓库根目录调用。`list` 依次输出批号、八列探针参数、清单状态、名称和静态适用性。`plan` 另核对实际包 ID、依赖及顺序，给出筛选、排除计数、批次和选择指纹。
+
+```sh
+python3 -B qa/run.py status
+python3 -B qa/run.py matrix list --active --pack ufpc,dragoon --kind ranged,mech
+python3 -B qa/run.py matrix list --family UFC_GrenadeLauncher_hediff --scenario empty
+python3 -B qa/run.py matrix plan --active --scenario basic --batch-size 12
+python3 -B qa/run.py matrix plan --active --scenario empty --applicable --ammo off
+python3 -B qa/run.py matrix plan --profile core11 --active --scenario all --applicable
+python3 -B qa/run.py matrix plan --kind ranged --defName KT_Pistol,KT_SMG,KT_HSMG,KT_AR --scenario all
+python3 -B qa/run.py matrix plan --id ufhi.ranged.KT_Pistol.verb1 --scenario armor,shield
+```
+
+- 同一条件重复或逗号分隔取并集，各条件间取交集，大小写精确。支持 `pack/kind/family/defName/id/status/scenario`。`--active` 等同 `--status active`。现有 full17 清单 441 个 active，4 个 optional，1 个 inactive。`--all` 显式选择组合内全部清单行，包括 optional、inactive。`core11` 的 active 同时要求入口与载体均属 UFHI。
+- 场景默认 `basic`，另有 `fragile`、`armor`、`shield`、`empty`。`--scenario all` 展开五种。默认保留全部显式选择，包括预期阻塞。`--applicable` 可选静态筛选，basic 全保留，跨图、轨道、反射、飞越、组件、拦截和同轴等仅选 basic，empty 要求清单声明弹匣（当前 active 中 51 条），shield 排除近战，fragile 排除近战、能力及可识别的 EMP、麻醉等人靶专用模式。运行时自动适配、实际目标类型、命中及防具互动仍需实测。显式探索未知适用性时省去 `--applicable`。
+- `--ammo on` 为默认，`--ammo off` 在双方独立临时配置里关闭 CE 实物弹药。一个命令使用一种设置，分别核对地图开头的实际 `ammo=True/False`。开关与弹仓容量、扣费、换弹各自采证。新旧设置分组，历史无开关字段按原 runner 的 on 回放。
+- 按清单和场景顺序分批，每批 1–50 行，默认上限 12。`UFHICHE_WorldStrike*` 五个打击入口每条独占一个新世界，前后重新分批。历史记录按原固定分批校验。未知值、空集、重复 ID、非法 TSV 和草稿实测均拒绝。
+
+### 离线自检
+
+```sh
+python3 -B qa/run.py matrix selftest
+python3 -B qa/run.py matrix prepare --active --scenario empty --applicable --ammo off
+```
+
+两者占用原全机锁。`selftest` 使用合成日志、无害进程及模拟模组路径，调用隔离 Python 校验开关配置。`prepare` 冻结当前输入、编译探针、生成批次，再在双方 Bubblewrap 中校验首批 TSV、只读挂载与配置。上述阶段均为离线操作。
+
+### 多批合并和回放
+
+```sh
+python3 -B qa/run.py matrix merge qa/runs/20261227-full17-review
+python3 -B qa/run.py matrix merge qa/runs/20261227-full17-review --format defs
+python3 -B qa/run.py matrix merge qa/runs/20261227-full17-review "$NEW_RUN" --save
+python3 -B qa/run.py matrix merge "$RUN_A" "$RUN_B" --format attempts
+python3 -B qa/run.py matrix analyze "$RUN" --format csv
+```
+
+`RUN` 等变量代表 `qa/runs/` 下已有实测目录。`analyze` 重读单次原始运行，也可传自检目录查看合成报告。`merge` 接受一至多个实测目录、含 `runs.txt` 的汇总目录或索引文件。索引每行是角色和同级原始运行目录名。只读解析原始 summary、冻结快照、manifest、TSV、双方日志和控制台，校验哈希、模组顺序、实际探针及标记。历史 CSV 和脚本无需执行。重复目录、越界路径、被替换的来源和身份冲突会报错。
+
+按 profile、CE 开关、游戏版本、清单、整包、游戏与依赖指纹、探针 DLL SHA-256 分组。每组取所有冻结选择的 `id + scenario` 并集，即使完全未启动也保留。只使用同一批的完整配对，同组已有完整结果时优先保留失败，其次采用 main 主批，再按输入顺序。不同重复结果标记 conflict，原始每次尝试均保留。组间互相独立。未选择的 active basic 在相同清单下另列，缺失结果为 INCOMPLETE。历史中断在来源列表保留，后续完整配对可补齐相同组的未完成请求。
+
+默认只输出 stdout。`--format md/csv/attempts/defs` 分别输出汇总、组内去重用例、全请求、按 Def 聚合。`--save` 在 `qa/runs/` 新建唯一目录，路径写到 stderr，保存 `review.md`、`results.csv`、`attempts.csv`、`defs.csv`、`summary.json` 和 `runs.txt`。原始日志按相对路径及行号追溯。合并目录可再次用于 merge 和精确重跑。
+
+### 精确重跑与实机范围
+
+```sh
+python3 -B qa/run.py matrix plan --retry qa/runs/20261227-full17-review --group ce2689a0ccd61a00 --retry-only failed
+python3 -B qa/run.py matrix plan --retry qa/runs/20261227-full17-review --group ce2689a0ccd61a00 --retry-only regression --batch-size 1
+python3 -B qa/run.py matrix plan --retry "$RUN" --retry-only review --scenario armor
+```
+
+`--retry` 从实测或合并目录重新验算。多个分组用 `--group` 唯一前缀选择，组合、开关沿用源组，清单指纹必须一致。默认 `unresolved`，可用 `--retry-only failed` 选任一侧 FAIL，`regression` 选 PASS→FAIL，`review` 选证据变化待复查，`blocked` 选 BLOCKED 或 SKIP，`incomplete` 选未完成。可继续交集筛选和重新分批，保留精确二元组。重跑不套用静态适用性过滤，新运行重新冻结并记录实际版本。
+
+仅在再次明确放行后，将获准的 `matrix plan` 命令改为 `matrix run`，保留授权范围内的参数。每次实机调用均需独立通过门禁。以下仅展示参数形式。
+
+```sh
+python3 -B qa/run.py matrix run --profile full17 --active --defName KT_TurretGun_Tachyon_Lances --scenario fragile --batch-size 1 --ammo on
+python3 -B qa/run.py matrix run --profile core11 --active --scenario empty --applicable --ammo off
+python3 -B qa/run.py matrix run --retry "$RUN" --retry-only failed --batch-size 4
+```
+
+### 组合、隔离和证据
+
+`full17` 只取实际 ModsConfig 的 activeMods 包 ID 核序。顺序为 Harmony、Core、Royalty、Ideology、Biotech、Anomaly、Odyssey、SRALib、CE、UFHI（3555662938）、UFPC（3698316804）、Aoba Framework（3498575851）、Exosuit Framework（3352894993）、Dead Man's Switch Core（3819799478）、Mobile Dragoon（3377130226）、联合龙骑兵（3569644276）、开发整包。`core11` 取前十项加开发整包，只选入口和载体均属 ufhi 的行。跨包授予按入口 pack 筛选，CSV 用 ownerPack 记录载体归属。每批先省去开发整包做基线，再加载五模块，双方末尾额外附同一个 QA 探针。实测须核对实际包序、DLL MVID、Harmony 登记总数和指定挂接各一次。core11 共 22 条，含 NativeImpacts.BeamFire。full17 共 26 条，另含 UFPC AreaArmor 和 DragoonSweep 的 DoSweep、GetDeflectDamageInfo、DoParry。新增五项逐一核对原方法签名、类型、Hook 名和归属。
+
+锁覆盖冻结、编译、每批两侧、回收及报告。校验 manifest、五 DLL、Def、Patch、依赖、清单和探针副本。每侧用独立临时配置与存档，游戏、模组、探针和 `UFHI_MATRIX_ROWS=/matrix.tsv` 只读。TSV 为无表头 UTF-8，按 id、pack、kind、defName、owner、mode、family、scenario 以制表符分隔。仅矩阵地图回调调用 `WeaponMatrixProbe.Run(map)`。矩阵每侧限 600 秒、4 个 CPU、进程树 RSS 5 GiB，日志和控制台分别限 64 MiB。发现冲突拒绝启动或停止本轮自有进程树。收回全部自有后代、确认退出并清理后才能继续。
+
+矩阵开始、完成、实际弹药开关、TSV 顺序、证据及运行审计须完整。基线致命、未归属错误、未知加载异常、夹具失效、丢行、重复、哈希漂移、异常退出和清理失败阻断补丁。UFPC 发电机缺类型、CE GPU 和无头图形错误分别计数，新增阶段错误或 GPU 错误增加仍阻断。
+
+仅在开始与完成之间且栈明确含 Trial 的动作及受控世界 tick ERROR 归至按 TSV 顺序紧随的结果。记录错误行号、原文、原始探针状态、实际退出码和双方动作错误差分。首条错误占位、截断和 ErrorOnce 漏计不影响归账。动作错误强制该行 FAIL，保留同批其它行并允许后续批次，最终返回非零。无明确 Trial 栈的世界 tick 异常按阶段错误处理。清理错误与系统级故障仍阻断。
+
+CSV 用 `run_mode` 表示运行模式，`weapon_mode` 表示武器槽位。`baseline_raw/patched_raw` 保存探针原始结果。仅空仓基线明确因没有远程 CE 弹匣而阻塞时记 N/A，补丁须实际 dry-rejection 且无警告才记 PATCH_ONLY_PASS，免重跑。双方 PASS 计入观察交集，坐标等量平移记 PASS_CHANGED，其余观测差异（含伤害、输入穿透、警告、受击、资源或结果证据类型变化）记 REVIEW，列出复查字段。REVIEW 也包括预期增益和自然波动，不能据此断定产品回归。PASS→FAIL 为 REGRESSION。单侧失败、缺证、需复查或中止均保留，FINDINGS / INCOMPLETE 返回 1，进程冲突返回 75，成功返回 0。
+
+## 历史专项记录
+
 **2026-12-27 本轮仅离线准备。** 首轮加载遇到 UFHI.Turrets.Bootstrap 初始化异常，后续旧包 55450262 的三阶段实测记录见[上轮复核](runs/20261226T172806Z-suite-ri0wf5cq/review.md)。新整包和下列新增样本均待本会话 Lead 再次明确放行。
 
 ## 最后一轮新增地图样本，全部待实机
