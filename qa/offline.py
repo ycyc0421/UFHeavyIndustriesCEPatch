@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 from evidence import (QA, ROOT, TARGETS, LASERS, RELOAD, NATIVE, FAMILY, MECHS, MIXED, PACKS,
-                      CASES, RAIL, REQUIRED_HOOKS, WALKERS, ABILITIES, PARENTS, check_hooks,
+                      CASES, RAIL, REQUIRED_HOOKS, PROFILE_HOOKS, WALKERS, ABILITIES, PARENTS, check_hooks,
                       ROLES, LOAD_SOURCES, MAP_SOURCES, CE, UF, require, inspect_log, compare)
 import guard
 from live import MODS, authorize, sandbox, digest, build, references, ordered
@@ -334,6 +334,8 @@ def test(fd, temp, report):
         owner = "rimdev.ufhi.ce17." + dll.split(".")[-1].lower()
         for kind, target, patch in required:
             registered.append(f"QA hook {owner} {dll} {kind} {target} via={dll}.{patch} args=()")
+    for dll, target, method, args in PROFILE_HOOKS["rimdev.ufhi.ce17"]:
+        registered.append(f"QA hook rimdev.ufhi.ce17.turrets {dll} transpiler {target} via={dll}.{method} args=({args})")
     check_hooks({"markers": registered}, True)
     for defect in ([m for m in registered if "NativeShot" not in m], registered + [registered[-1]],
                    [s.replace("BeforeCastShot", "Prepare") for s in registered],
