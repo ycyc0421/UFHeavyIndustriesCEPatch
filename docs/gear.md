@@ -1,6 +1,72 @@
 # 联合重工 1.7 × CE · 穿戴物、近战与机械体
 
-2026-12-27，Neon 首轮复核。对照本地 UFHI 1.7、Combat Extended 17.8.0.0、CE-source v1.7.8.0.0、game 1.7.5041 及 SRALib 1.7。下列数值是 XML 基值或按代码推算的示例。验证限于离线 XML、独立编译和反编译检查。
+2026-12-27，Neon 首轮复核及 full17 收尾。对照本地 UFHI 1.7、Combat Extended 17.8.0.0、CE-source v1.7.8.0.0、game 1.7.5041 及 SRALib 1.7。下列数值是 XML 基值或按代码推算的示例。验证限于离线 XML、独立编译和反编译检查。
+
+## 2026-12-27 Gear 产品同步与交接
+
+上一轮独立 QA 在旧版 Gear DLL（SHA-256 `5d86ca20272e78bca91908e27181e374384b5cbcef4529d564736ae10c548c06`）实测到四次扫击空 Verb 警告。以下文件已同步，当前验证为离线检查，实机回归待独立 QA 执行。
+
+| 产品路径 | SHA-256 |
+|---|---|
+| `mod/Assemblies/UFHI.Gear.dll` | `192ade91885b065ffe2ea156919575147b6c21ae3ebd75b3e673f0366511bbb6` |
+| `mod/Patches/Gear/Dragoon.xml` | `9b85e78fda38b103d4cde37e94826972adbad992ebeea1e5dee74a300560acb5` |
+| `mod/Patches/Gear/UFPC.xml` | `dc1cd1e07f00ecbd64f7a0ec1150a445b3ebba0595e734dd9f9998df1c62bdfb` |
+
+### 能源剑第五招
+
+[DragoonSweep.cs](../modules/Gear/DragoonSweep.cs) 按 `KindSeal.MobileDragoon` 的 KTMD_ENERGYSword 与 `Aoba.Exosuit.Framework` 的 WG_HeavySweep 解析实际 Verb 类型，检查提供程序集和 ToolCE。保留原生 VerbTracker、工具序号和存档 ID。挂接按本地实装 DLL 的以下 IL 定位。
+
+| 位置 | 原始调用与产品处理 |
+|---|---|
+| Exosuit.Verb_MeleeSweep.DoSweep | IL_00d2 为眩晕，IL_0127 为带剑来源的直击，IL_02df 为 GenExplosion.DoExplosion。只将 IL_0251 音效后 IL_0256 的空 weapon 参数替换为当前扫击的剑 Def。其他武器仍传空值。 |
+| Verse.Explosion.Tick、ExposeData 与 DamageWorker.ExplosionDamageThing | 扇区按格延时生效，weapon 经 Scribe_Defs 保存并写回各次 DamageInfo。偏转时能沿用挥击时的来源，期间换武器也能识别。 |
+| CE ArmorUtilityCE.GetDeflectDamageInfo | IL_00d8 查询 LastAttackVerb，IL_00e4 读钝穿。仅对该剑、Cut、空 Tool 的原生伤害在该分支取扫击 ToolCE 的 armorPenetrationBlunt，接回 IL_00e9 的浮点存储。保留 CE 后续转钝、部位和部分穿透计算。 |
+| CE Verb_MeleeAttackCE.DoParry | IL_011a 选一次 Verb，IL_011f 复制，IL_0120 转 CE 类型。只在两者之间包装实际选中的能源剑 WG_HeavySweep。临时 CE Verb 将反击目标交给原生 ApplyMeleeDamageToTarget，后者在 IL_0024 调一次 DoSweep。音效、反击对象和格挡登记仍由 CE 处理。 |
+
+原生扫击固定 50 点直击、55 锐穿，偏转取基础 34 MPa，与组件的固定伤害和穿甲同尺度。保留原生眩晕、扇区、忽略列表、爆炸、特效及伤害次数。前四条工具的 CE 伤害携带 Tool，继续使用自身穿甲和倍率。新增逻辑不写全局 LastAttackVerb。识别边界为该剑的无 Tool 的 Cut；若未来新增同剑、同伤害类型且同样省略 Tool 的动作，需要再细分来源。
+
+### Harmony 挂接与回调
+
+`UFHI.Gear.Startup` 在 PatchAll 后调用 `UFHI.Gear.DragoonSweep.Install`，Harmony owner 为 `rimdev.ufhi.ce17.gear`。下表第二列供核对 Harmony 注册，第三列供核对转译后的调用。
+
+| 目标 | Transpiler | 注入回调 |
+|---|---|---|
+| `Exosuit.Verb_MeleeSweep.DoSweep` | `UFHI.Gear.DragoonSweep.TagSector` | `UFHI.Gear.DragoonSweep.SectorWeapon` |
+| `CombatExtended.ArmorUtilityCE.GetDeflectDamageInfo` | `UFHI.Gear.DragoonSweep.SweepDeflection` | `UFHI.Gear.DragoonSweep.IsNativeCut` |
+| `CombatExtended.Verb_MeleeAttackCE.DoParry` | `UFHI.Gear.DragoonSweep.Riposte` | `UFHI.Gear.DragoonSweep.AdaptRiposte` |
+| `SRA.DamageWorker_AddInjury_NoDamageFactor.ApplyDamageToPart` | `UFHI.Gear.AreaArmor.Transpiler` | `UFHI.Gear.AreaArmor.IsAreaHit`、`UFHI.Gear.AreaArmor.Resolve` |
+
+反击桥接入口为 `UFHI.Gear.DragoonSweep+SweepRiposte.ApplyMeleeDamageToTarget`（CLR 嵌套类型名），委托给原生 `Exosuit.Verb_MeleeSweep.ApplyMeleeDamageToTarget`。
+
+### UFPC 黑斧与可选 XML
+
+- [AreaArmor.cs](../modules/Gear/AreaArmor.cs) 在 Prepare 和实际命中时都检查 UFC_SA_cut 的 modContentPack.PackageIdPlayerFacing，要求 Kindseal.UFPC。命中还要求当前 Gear 范围 Verb 与 DamageInfo 持同一工具。实装 SRALib 的 ApplyDamageToPart 在 IL_0058 唯一调用 ArmorUtility.GetPostArmorDamage，转译匹配数为零或大于一时抛出含数量的异常。保留原调用供 Turrets 和 Arms 各自分支使用。
+- [optional_patches.py](../modules/Gear/optional_patches.py) 从标准输出生成 [UFPC.xml](../mod/Patches/Gear/UFPC.xml) 与 [Dragoon.xml](../mod/Patches/Gear/Dragoon.xml)。原版 ModContentPack.LoadPatches 逐个读取顶层 Operation，DirectXmlToObject.ListFromXml 对列表项执行 MayRequire。包条件放在 operations/li。UFPC 检查 kindseal.ufpc，龙骑兵检查 kindseal.mobiledragoon、aoba.deadmanswitch.mobiledragoon 和 aoba.exosuit.framework。包门禁以启用状态为准，XML 阶段只能进一步用 Def、容量和字段特征筛选。
+- PatchOperationSequence 遇到失败会中止。先处理独立的 UFC 动作，再对每个写入路径做存在性判断。工具按容量、枪托枪管标签和黑斧两档威力定位。仅转换原生 Tool，按字段补缺，已有锐穿、钝穿、自定义 Class、第三方横扫穿甲与已有 PE2 动作组件均保留。
+
+### 离线验证与交接
+
+产品 DLL 由 `bash modules/Gear/build.sh` 独立构建。以下命令可复核产品，临时编译目录位于 modules/Gear，退出后自动清理。
+
+```bash
+bash -n modules/Gear/build.sh
+bash modules/Gear/build.sh --check
+python -B modules/Gear/optional_patches.py UFPC | xmllint --noout -
+python -B modules/Gear/optional_patches.py Dragoon | xmllint --noout -
+xmllint --noout mod/Patches/Gear/*.xml
+sha256sum mod/Assemblies/UFHI.Gear.dll mod/Patches/Gear/*.xml
+ilspycmd --disable-updatecheck -r game -il mod/Assemblies/UFHI.Gear.dll
+```
+
+本地候选编译 SHA-256 为 `192ade91885b065ffe2ea156919575147b6c21ae3ebd75b3e673f0366511bbb6`。通过 ilspycmd 的 -il 输出核对候选调用、可选程序集引用和上表匹配点。离线 Python 与 xmllint 在内存中重复套用候选补丁，16 种组合二次结果一致，全开映射 215 条。现有上游的候选输出与冻结补丁结果按 XML 字段比较相同。分别移除 21 个 UFPC 武器或机体定义和 2 个龙骑兵武器定义，剩余目标均完成转换。另核对四种缺包同名输入、44 条工具分别预填单锐、单钝、双穿、工具换序、标签变更、其他工具类和已有 PE2 组件。
+
+同步后复核产品 DLL 与独立重编译哈希相同，两份产品 XML 与生成器输出逐字节相同。保留同名 Def，枚举 UFPC、龙骑兵、DMS 龙骑兵和 Exosuit 四个包的 16 种启用组合，分别重复套用两次。全开时 44 条 ToolCE、三个范围动作及 PE2 单一绑定与旧版有效字段相同。同时移除 UFC_Shotgunaxe、UFC_Revolver 和 KTMD_25MMAC 后，剩余工具和动作仍正确绑定。实装程序集与产品 DLL 已按上表核对 IL。
+
+独立 QA 请先核对新版哈希和对应包启用时的 Harmony 注册。按旧版出现四次警告的条件复测，验收要求实际触发偏转且该剑的 `has null verb, overriding AP` 和 `CE failed to get attack verb for riposte` 均为零。
+
+1. 用 `dragoon.melee.KTMD_ENERGYSword.KTMD_Apparel_ENERGYSword.tool5` 复测相邻双靶，另以锐甲超过 55 的主副靶检查偏转，记录转钝输入 34、眩晕、一次原生扫击及延时扇区。扇区传播中换武器、存读档，核对来源及空 Verb 警告。
+2. 非盾格挡反击选中第五招时核对原生扫击一次、音效、格挡冷却和反击报错。另测第四招、盾击反击、DMS 原生剑斧和其他 Exosuit 使用者，核对普通 CE 转钝与原生动作。
+3. 黑斧双 BIG 对高甲与不同承伤靶检查一次 CE 结算。其他 SRA 伤害、同名外包伤害及无 UFPC 组合检查路由。另核对三模块共同加载后的 Harmony 实际调用顺序。
 
 ## 穿戴物与负重
 
@@ -55,7 +121,7 @@
 | KT_Galo_weapon | 0.2 / 16 | 0.18 | 0.04 / 0.02 / 0.06 | 咬 62/36，撞 0/48 |
 
 - **Medium-4**　按 CE `Apparel_Shield.AllowVerbCast` 给长剑、麻醉爪刀、等离子腕剑、折扇添加 `CE_OneHandedWeapon`。其余按双手重武器或机载处理。参照 Royalty 单分子剑的 0.4 压制格挡和 1 / 0.4 / 0.27 偏移。机械体武器采用较小的直接偏移。
-- CE `DoParry` 把附伤也交给格挡物，`ApplyParryDamage` 在防具分支直接取 armorCategory.armorRatingStat。原版 Stun 和 UFHI BulletTranquilizer 均无类别，CE 为 EMP 单独加了 Electric。[ShieldParry.cs](../modules/Gear/ShieldParry.cs) 仅在 CE 盾接到链锯剑的无类别 Stun 或爪刀的无类别麻醉时跳过这两种对物品无效的附伤。主击、EMP、人体命中仍按原路径处理。
+- CE `DoParry` 把附伤也交给格挡物，`ApplyParryDamage` 在防具分支直接取 armorCategory.armorRatingStat。原版 Stun 和 UFHI BulletTranquilizer 均无类别，CE 为 EMP 单独加了 Electric。[ShieldParry.cs](../modules/Gear/ShieldParry.cs) 仅在 CE 盾接到链锯剑或 UFPC 电击棒的无类别 Stun、爪刀的无类别麻醉时跳过对物品无效的附伤。主击、EMP、人体命中仍按原路径处理。
 - CS-1 按上游说明区分高频破甲和横扫。保留单切 15 / 0.1 秒、EMP 和 Stun，黄弧 240 / 1 秒以及普通切 100 / 0.7 秒。单切基础锐穿高于 125，黄弧低于 100。横扫仍有高单次伤害和多目标优势。巨镰从收起、展开到完全展开逐步提高近战穿甲，三态均为韧性 85。
 
 ### 混合武器、枪托及其他工具
@@ -98,6 +164,41 @@
 
 范围攻击沿用 SRA 的命中流程，缺少 CE 单体格挡、反击和暴击掷骰。CE 单体提示会高估部分防御机会。SRA 选择副目标会输出坐标，落空和闪避日志仍用 SRA 默认目标。第 III 型动作有定义，当前引用为零。
 
+## full17 扩展近战修复
+
+对照 [收尾报告](../qa/runs/20261227-full17-close-jBtnCuGD/report.md)、[逐项记录](../qa/runs/20261227-full17-close-jBtnCuGD/active.csv)、[异常表](../qa/runs/20261227-full17-close-jBtnCuGD/exceptions.csv) 和 [首栈](../qa/runs/20261227T070032Z-matrix-merge-7gukzxwm/first-stacks.md)。六条范围攻击为基线 PASS、补丁 FAIL，首栈 561EB6C4。两条普通 Cut 为双侧 FAIL，首栈 CD9CFBBC。四条 PE2 为双侧绑定阻塞。异常表的基线记录以及麻醉枪和两款榴弹发射器九条判据复核与这十二项分开计数。
+
+CE `Verb_MeleeAttackCE.cs` 第 55、65–66、491 行与实装 DLL 一致。原生 Tool 转型得到空值，锐伤命中 Pawn 时读取 `ToolCE.capacities` 崩溃。钝击能短路通过，但双穿取值会落到零。`GunAutoPatcher` 第 71 行要求所有工具都缺 ToolCE，无法兜住龙骑兵这种混合列表。
+
+### 工具和原生动作
+
+[UFPC.xml](../mod/Patches/Gear/UFPC.xml) 对照 3698316804 的 1.7/Defs。[Dragoon.xml](../mod/Patches/Gear/Dragoon.xml) 对照 3569644276 的 Defs，以及 3377130226、3352894993 在 1.7 加载的 1.6 定义和 CE 补丁。两者各按实际 Def 存在条件启用。在继承前原位设 Class 与锐钝穿，保留原始工具次序、capacity、power、冷却、权重、部位组及附伤。表中每对数值依次为 mm RHA / MPa。
+
+| 定义 | 按工具顺序的基础穿甲 |
+|---|---|
+| UFC_BIO_CATGIRL_sword、UFC_Shotgunaxe | 125/80，125/72 |
+| UFC_Shotgunaxe_black | 125/95，125/80，两条均沿用 BIG |
+| UFC_BIO_Mugirl、UFC_BIO_Mugirl_Heavycannon | 头撞 375/190，巨斧 560/270、560/245 |
+| UFC_Revolver、UFC_Stunbaton | 左轮刃 60/12，电击棒两条钝击各 0/220 |
+| UFC_SMG、UFC_AR、UFC_Flamethrower（Anomaly） | 托 0/8，管 0/5 |
+| UFC_Shotgun、UFC_Railgun | 托 0/10，管 0/6 |
+| UFC_HMG、UFC_GrenadeLauncher 及 GAS、EMP、FLAME、Narcotic | 托 0/12，管 0/8 |
+| UFC_Missile | 托 0/5，管 0/10 |
+| UFC_BIO_CATGIRL_AC、UFC_BIO_CATGIRL_Laser | 托 0/45，管 0/30 |
+| KTMD_25MMAC | 第四条大弧 95/48，第五条 Cut 42/18 |
+| KTMD_ENERGYSword | 第四条大弧 95/48，第五条 WG_HeavySweep 68/34 |
+
+- 锐穿以本体 0.7 → 42、1.5 → 95、2 → 125、5 → 310 为锚点。雪牛娘头撞原生使用锐伤，未填穿甲，按 `VerbProperties.AdjustedArmorPenetration` 的普通倍率 400 × 0.015 = 6 估算。巨斧的原值 9 高于巨镰，外推为 560。电击棒原值 2 按钝穿约 220，保留双工具 Stun、EMP。盾挡时仅过滤无类别 Stun 对 CE 盾物品的结算。
+- 三个 UFC 动作沿用 SRA 扇区与原伤害定义。UFC_Melee_AOE_III 为 120° / 2.5 / 8，使用 UFC_cut 和大弧。UFC_Melee_SA_AOE 与 BIG 分别为 120° / 2.5 / 8 和 240° / 4.5 / 12，使用 UFC_SA_cut 和各自特效。上游只给黑斧绑定 BIG。黑斧的 SRA 独立伤害工人直接调原版护甲，Arms 的 Round 对带 Tool 的伤害返回空。[AreaArmor.cs](../modules/Gear/AreaArmor.cs) 在 UFC_SA_cut 存在时，仅对带工具、当前攻击为 Gear 范围 Verb 的该伤害调用 CE 护甲，保留 SRA 的 penetrationFactor、部位传播和伤害扩展。原护甲调用仍可供 Turrets 和 Arms 处理各自命中。
+- 外部原生 Tool 使用共享扇区时，仅在单目标的 CE 伤害枚举和 TakeDamage 期间使用 `RaceUtil.ConvertTool` 的副本。保留 CE 对未知工具的穿甲取值，补回附伤、偷袭、音效、标签、部位可用性等字段。finally 恢复原工具、攻击上下文和目标，直接反击也经过此入口。普通 Cut 依靠 XML 与 CE 的 Slash 动作。
+- UFC_GALO 继承 KTTinyMechanoid 两条。五件龙骑兵武器各继承 DMS 三条 ToolCE，25MMAC 与 ENERGYSword 各自再追加原有两条。ENERGYSword 第五招由 `Exosuit.Verb_MeleeSweep.DoSweep` 读取独立组件，按原值 0.9 折算为 55 锐穿。保留 50 点直击、眩晕及半径 3.5 的原生扇区爆炸。该方法自行构造伤害，工具的 EMP 列表不会自动追加。25MMAC 第五招为 Cut，其组件也有横扫配置，但工具没有绑定 WG_HeavySweep。
+
+### PE2 核心
+
+`KT_Module_PE2_Core` 的 EquipedThingDef 指向穿戴物 `KT_Apparel_PE2_Core`。DMS 的 Base_Defs/Base.xml 第 131 行起提供机械拳、腿和 +1.25 近战倍率，CE_Frames.xml 第 7–50 行将父级工具替成左右拳与两腿。拳为 24 / 1.96 秒 / 12.756 MPa，腿为 18 / 2.87 秒 / 9.372 MPa。原生穿戴物缺少动作所有者。
+
+原版 `Pawn_MeleeVerbs.GetUpdatedAvailableVerbsList(false)` 从穿戴物取 CompEquippable.AllVerbs，`CompEquippable.IVerbOwner.VerbsStillUsableBy` 检查是否仍在穿戴。不过其 ConstantCaster 为空，ApparelTracker 也只自动绑定服装专用的 VerbOwner。[CompFrameMelee.cs](../modules/Gear/CompFrameMelee.cs) 仅挂到 PE2 穿戴物，继承 CompEquippable。由原版 VerbTracker 根据四个继承工具生成 Smash，穿戴时绑定驾驶员，脱卸时通知丢失并清空，旧存档缺 tracker 时重建，PostLoadInit 按 Wearer 恢复。健康驾驶员应有四个不同工具引用各对应一个动作，肢体效率仍由原版判定。
+
 ## 机械体
 
 **High-2**　[Mechanoids.xml](../mod/Patches/Gear/Mechanoids.xml) 对照 CE Core 的 `Races_Animal_Base.xml`、`Races_Mechanoid.xml` 和 Biotech 轻型、超重型机械体。KT_BaseMechanoid 直接继承 BasePawn，后者给出三项零基值及库存、战术组件。五种实体能继承组件，两个 Drone 的 comps 设了 Inherit=False，单独补回。七种都补 CompPawnGizmo、CompAmmoGiver、CompProperties_MechAmmo、黑烟敏感度 0 和夜视效率 0.8。`Smoke.ApplyHediffs` 用敏感度计算黑烟吸入。`CompMechAmmo.IsWorkable` 仍要求玩家阵营、主武器和可用的 CE 弹药。
@@ -131,15 +232,36 @@
 
 ## 构建与静态核对
 
-运行 `bash modules/Gear/build.sh`，仅编译 Verb_MeleeAreaCE.cs、JetToolDamage.cs、ShieldParry.cs。Roslyn 在 modules/Gear 内暂存，成功后替换 mod/Assemblies/UFHI.Gear.dll。可用 GEAR_CSC、RIMWORLD_WORKSHOP、GEAR_SRA 与 GEAR_HARMONY 指定本地引用。CE 与 SRA 的私有方法名、参数和返回值按本次上游 DLL 核对，升级时需再查。
+当前构建脚本显式编译 Verb_MeleeAreaCE.cs、JetToolDamage.cs、ShieldParry.cs、CompFrameMelee.cs、AreaArmor.cs 和 DragoonSweep.cs。冻结期间使用 `bash modules/Gear/build.sh --check`。省略 --check 的构建会替换 mod/Assemblies/UFHI.Gear.dll。可用 GEAR_CSC、RIMWORLD_WORKSHOP、GEAR_SRA 与 GEAR_HARMONY 指定本地引用。CE 与 SRA 的私有方法名、参数和返回值按本次上游 DLL 核对，升级时需再查。
 
 - 独立编译启用警告作错误。反编译核对 SRA 每次挥击入口、CE 命中与闪避委托、伤害枚举、主击结果、上下文恢复和飞行器工具路径。
-- 用 xmllint 和内存 XML 套用 CE Core/Maneuvers、BasePawn 相关操作与 5 份 Gear 补丁的 174 个顶层操作。基础 / 含可选组均检查 XPath、原工具内容、双穿唯一性、动作映射、穿戴部位、继承属性和组件次数。
-- 基础 / 全量分别为 59 / 60 个带工具定义、91 / 93 条原始工具。UFHI 1.7 与游戏父链中，带工具的继承来自 KTTinyMechanoid 的两条工具，分给三个子类，按实体计 95 / 97 条。远程枪托在这一版直接定义。含 10 条范围工具、5 个被引用的范围动作。基础 / 全量穿戴物 15 / 22，纯近战 10，持盾标签 4，显式混合 3，机载装备 10，机械体 7。其他模块当前 XML 未发现同一工具写入。
+- 本体初审使用 5 份 Gear 补丁的 174 个顶层操作，另套用 CE Core/Maneuvers、BasePawn 相关操作。本体基础 / 含可选组分别为 59 / 60 个带工具定义、91 / 93 条原始工具。KTTinyMechanoid 的两条工具分给三个子类，按实体计 95 / 97 条。含 10 条范围工具、5 个被引用的范围动作。穿戴物 15 / 22，纯近战 10，持盾标签 4，显式混合 3，机载装备 10，机械体 7。
+- 冻结前收尾执行 `xmllint --noout mod/Patches/Gear/*.xml`、`bash -n modules/Gear/build.sh`、`bash modules/Gear/build.sh`、`ilspycmd --disable-updatecheck -r game -il mod/Assemblies/UFHI.Gear.dll`。核对 SRA.ApplyDamageToPart 的 IL_0058 单处原版护甲调用、CE 返回参数及 Gear 调用链。DLL 无 UFPC、DMS 或 Exosuit 程序集依赖。
+- 通过 `python -B -` 内联 ElementTree 与 `xmllint --xpath` 在内存套用 CE Core/Maneuvers、DMS 两项父工具替换及 7 份 Gear 补丁共 177 个 Gear 顶层操作。UFPC、龙骑兵、Anomaly、本体可选组各自开关共 16 组均通过。校验非空选择器、原始字段、双穿唯一性、继承次序、SRA 扩展、PE2 单一绑定组件及 active.csv 的载体、工具序号和容量。UFPC 直接 38 / 40 条，继承后 40 / 42，龙骑兵直接 4 条、继承后 23 条。全开三包直接 137 条，继承后 162 条。215 个 QA 近战 ID 映射成功，其中本体 136、UFPC 56、龙骑兵 23。本体 136 条中有两条 KT_Galo_weapon 使用 UFC_GALO 载体，单开本体可对应 134 条。这些是静态映射数，出手和命中需独立复测。
+
+## full17 优先重测
+
+沿用 full17、开弹、basic、相邻双人靶。每个 ID 独立记录实际 caster、原工具序号、Verb 类型、出手、主副目标伤害、附伤、战报及首栈。主伤致死会中止后续附伤，另用能存活的机械靶核对 EMP。
+
+| 记录 | 精确 ID 前缀 | 末尾工具 |
+|---|---|---|
+| 范围回归 | ufpc.melee.UFC_BIO_CATGIRL_sword.UFC_BCG_JUMPER | .tool2 |
+| 范围回归 | ufpc.melee.UFC_BIO_Mugirl_Heavycannon.UFC_BIO_Mugirl | .tool2 |
+| 范围回归 | ufpc.melee.UFC_Shotgunaxe | .tool1、.tool2 |
+| 范围回归 | dragoon.melee.KTMD_25MMAC.KTMD_Apparel_25MMAC | .tool4 |
+| 范围回归 | dragoon.melee.KTMD_ENERGYSword.KTMD_Apparel_ENERGYSword | .tool4 |
+| 普通双败 | ufpc.melee.UFC_Revolver | .tool1 |
+| 普通双败 | dragoon.melee.KTMD_25MMAC.KTMD_Apparel_25MMAC | .tool5 |
+| 穿戴绑定 | dragoon.melee.KT_Apparel_PE2_Core | .tool1、.tool2、.tool3、.tool4 |
+
+1. 前六条确认每挥一次特效、每靶独立 CE 护甲与主伤日志，后两条普通 Cut 确认单体、格挡及 25MMAC 的 EMP。检查两种 491 行异常均消失。
+2. PE2 使用四肢健全驾驶员，确认穿戴后 bound=4，四条均能从实际近战池选取、各自出手。检查脱卸、换人、重新穿戴、旧档缺 tracker、穿戴中存读档，确认没有旧 caster 或重复工具。另用缺手驾驶员检查原生部位限制。
+3. 正对照选猫娘剑及 Heavycannon 第一招、雪牛娘头撞、黑斧双 BIG、电击棒盾挡、龙骑兵继承前三招和能源剑第五招。黑斧用不同护甲和承伤倍率交叉验证 CE 只结算一次、SRA 仍忽略减伤倍率。能源剑第五招核对原生眩晕及爆炸，另观察原生 Exosuit 直击被重甲弹开时的 CE 空 Verb 警告和作为反击被选中时的日志。
+4. 分别只启本体、加 UFPC、加龙骑兵及双扩展，交叉开关自动适配与 Anomaly。独立夹具用原生 Tool 引用共享范围动作，核对附伤、音效、转钝及前后 tool 引用一致。检查其他 SRA 远程和炮塔仍走各自护甲分支。
 
 ## 交独立测试
 
-1. 基础及可选种族分别加载，切换 CE 自动适配。核对所有工具类型、动作及双穿唯一性，重点看可选加特林、Ghost 继承、机载与混合武器。检查 Harmony 四个入口的绑定和其他 SRA 使用者的行为。
+1. 基础及可选种族分别加载，切换 CE 自动适配。核对所有工具类型、动作及双穿唯一性，重点看可选加特林、Ghost 继承、机载与混合武器。检查 Harmony 四个本体入口、UFPC 可选护甲入口的绑定及其他 SRA 使用者的行为。
 2. 四件配饰单穿和叠穿挨锐、钝、热伤。SH-12 对照眼、嘴、四肢与未覆盖的头顶部位，记录前层拦截、转钝、弹开、磨损及脱下后的天然防护。按锐穿 60、90、100、125 和钝穿 280 核对两套重甲。
 3. 0、12、20 级角色叠穿制服、动力甲、SAG、戒指和不同涡喷。记录操控、闪避、库存与远行队容量。分别用拳、刀、锤和范围武器冲刺或着陆，确认本体和主武器各一次工具伤害、无重复弧光，核对锐转钝与下一次攻击的 Verb。
 4. 七种机械体逐一检查烟雾、库存、战术组件、补弹、无弹与满弹移速、换炮和存读档。加罗卸武器后查容量，猫娘检查空手信息页、持械格挡，Ghost 核对三项本体攻击。
