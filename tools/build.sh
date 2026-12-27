@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ ${1:-} == --all ]]; then
-    [[ $# == 1 ]] || { echo "Usage: $0 --all" >&2; exit 2; }
-    exec python3 -B tools/integrate.py build --full-mod
+    shift
+    exec python3 -B tools/integrate.py build --full-mod "$@"
 fi
 workshop="$HOME/.local/share/Steam/steamapps/workshop/content/294100"
 sdk=$(dotnet --list-sdks | awk '/^10\./ {gsub(/[][]/,"",$2); path=$2"/"$1} END {print path}')
@@ -31,7 +31,7 @@ case ${1:-} in
         echo 'Native arms probe compiled'
         exit 0 ;;
     "") ;;
-    *) echo "Usage: $0 [--probe [temporary-assemblies-directory] | --all]" >&2; exit 2 ;;
+    *) echo "Usage: $0 [--probe [temporary-assemblies-directory] | --all [--profile core11|full17|both] [--with-ufli]]" >&2; exit 2 ;;
 esac
 
 dll=mod/Assemblies/UFHICE.NativeArms.dll

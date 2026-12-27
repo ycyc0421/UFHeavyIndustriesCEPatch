@@ -13,9 +13,10 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
-from check_package_xml import ROOT, MOD, check_xml, require
+from check_package_xml import FALLBACK, ORIGINAL, check_xml
+from package_profiles import (DRAGOON, MOD, PACKAGE, ROOT, UFPC, UFLI, WORKSHOP, package_paths,
+                              profile_options, require, validate_profiles)
 
-PACKAGE = "rimdev.ufhi.ce17"
 PROBE = "rimdev.ufhi.test"
 BUILD = {
     "UFHICE.NativeArms": ["bash", "tools/build.sh"],
@@ -31,18 +32,21 @@ PATCHES = {
     "Patches/Arms/Projectiles.xml", "Patches/Arms/Support.xml", "Patches/Arms/Weapons.xml",
     "Patches/Gear/Apparel.xml", "Patches/Gear/AreaManeuvers.xml",
     "Patches/Gear/Mechanoids.xml", "Patches/Gear/Melee.xml", "Patches/Gear/WeaponTools.xml",
+    "Patches/Gear/Dragoon.xml", "Patches/Gear/UFPC.xml", "Patches/Compatibility/UFPC_Power.xml",
     "Patches/Shields/ATField.xml", "Patches/Turrets/Feeds.xml", "Patches/Turrets/Projectiles.xml",
 }
 EXPECTED = DLLS | DEFS | PATCHES | {"About/About.xml"}
 # Harmony's PatchClassProcessor also resolves auxiliary methods by name.
-# These are the intentional dynamic target selectors in the five assemblies.
-TARGET_SELECTORS = {
+# Require an exact set, including the explicit no-argument UFPC presence check.
+HARMONY_AUXILIARIES = {
     "UFHICE.NativeArms": {"Fire::TargetMethods", "SettingsBridge::TargetMethod"},
     "UFHI.Arms": {"BeforeWarmup::TargetMethod", "Magazine::TargetMethods", "Settings::TargetMethod",
                   "JetImpact::TargetMethods", "BackpackTracking::TargetMethods"},
     "UFHI.Turrets": {"LaserAds::TargetMethods", "TurretSettings::TargetMethod"},
+    "UFHI.Gear": {"AreaArmor::Prepare"},
 }
-SRA_BRIDGES = {"UFHICE.NativeArms": "GuidedArmor", "UFHI.Arms": "SraArmor", "UFHI.Turrets": "SpecialArmor"}
+SRA_BRIDGES = {"UFHICE.NativeArms": "GuidedArmor", "UFHI.Arms": "SraArmor",
+               "UFHI.Turrets": "SpecialArmor", "UFHI.Gear": "AreaArmor"}
 
 
 def inventory(folder):
@@ -114,10 +118,8 @@ def check_report(files, report):
 
 
 def qa_dependencies():
-    workshop = Path.home() / ".local/share/Steam/steamapps/workshop/content/294100"
-    expansions = "Core Royalty Ideology Biotech Anomaly Odyssey".split()
-    return [workshop / "2009463077", *(ROOT / "game/Data" / name for name in expansions),
-            workshop / "3565275325", ROOT / "upstream/CombatExtended", ROOT / "upstream/UFHI"]
+    # Paired load/map suites use the base configuration, independent of matrix profiles.
+    return [folder for key, folder in package_paths("core11").items() if key != PACKAGE]
 
 
 def sources(module):
@@ -127,7 +129,11 @@ def sources(module):
     return paths
 
 
-def check_paths():
+def check_paths(profile, with_ufli):
+    require(__debug__ and not os.environ.get("PYTHONOPTIMIZE"), "module checks require Python assertions")
+    profiles = validate_profiles(profile, with_ufli)
+    for name, paths in profiles.items():
+        print(name, " -> ".join(paths))
     for tool in ("bash", "dotnet", "python3", "xmllint", "ilspycmd"):
         path = shutil.which(tool)
         require(path, f"missing tool: {tool}")
@@ -139,7 +145,7 @@ def check_paths():
     workshop = Path.home() / ".local/share/Steam/steamapps/workshop/content/294100"
     harmony = "2009463077/1.7/Assemblies/0Harmony.dll"
     sra = "3565275325/1.7/Assemblies/SRALib.dll"
-    configured = Path(os.environ.get("RIMWORLD_WORKSHOP") or workshop)
+    configured = WORKSHOP
     gear = Path(os.environ.get("GEAR_CSC") or "/usr/share/dotnet/sdk/10.0.116/Roslyn/bincore/csc.dll")
     print("Roslyn", *compilers, "Gear", gear)
     paths = [
@@ -159,7 +165,6 @@ def check_paths():
         "System.Reflection.Emit", "System.Reflection.Emit.ILGeneration", "System.Reflection.Primitives",
         "System.Reflection.Emit.Lightweight", "System.Text.RegularExpressions", "mscorlib", "netstandard",
         "Assembly-CSharp", "UnityStubs", "Waylith.UnityCompat", "Waylith", "Brutal.Core.Maths"))
-    paths.extend(folder / "About/About.xml" for folder in qa_dependencies())
     for module, command in BUILD.items():
         inputs = sources(module)
         print(f"{module} ({len(inputs)} C# files) =>", shlex.join(command))
@@ -178,25 +183,58 @@ def check_paths():
         paths.extend(Path("qa" if base == "QA" else ".") / name for base, name in refs)
     missing = sorted({str(p) for p in paths if not (ROOT / p).is_file()})
     require(not missing, f"missing build or QA inputs: {missing}")
+    for ref in (harmony, sra):
+        require((workshop / ref).read_bytes() == (configured / ref).read_bytes(),
+                f"mixed module references: {ref}")
 
 
-def required_hooks():
+def check_hook_signature(il, original, signature):
+    owner, method = original.rsplit(".", 1)
+    block, end, _ = il.partition("// end of class " + owner + "\n")
+    body = block.rsplit("\n.class ", 1)[-1]
+    matches = re.findall(r"\s" + re.escape(method) + r" \(([^()]*)\) cil managed", body)
+    require(end and len(matches) == 1, f"missing or ambiguous upstream target: {original}")
+    args = re.sub(r"\[[^\]]+\]", "", matches[0]).replace("/", "+")
+    args = args.replace("float32", "System.Single").replace("bool ", "System.Boolean ")
+    actual = ",".join(arg.split()[-2] for arg in args.split(",") if arg.strip())
+    require(actual == signature, f"{original}: QA expects ({signature}), installed ({actual})")
+
+
+def required_hooks(profile):
     # Parse the offline contract without importing QA or running any of its code.
     tree = ast.parse((ROOT / "qa/evidence.py").read_text())
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "REQUIRED_HOOKS"
-                                                for t in node.targets):
-            hooks = ast.literal_eval(node.value)
-            require(hooks.keys() == BUILD.keys(), "QA hook modules differ from the full package")
-            return hooks
-    raise ValueError("missing QA hook declarations")
+    tables = {t.id: ast.literal_eval(node.value) for node in tree.body if isinstance(node, ast.Assign)
+              for t in node.targets if isinstance(t, ast.Name) and t.id in ("REQUIRED_HOOKS", "PROFILE_HOOKS")}
+    hooks = tables["REQUIRED_HOOKS"]
+    require(hooks.keys() == BUILD.keys(), "QA hook modules differ from the full package")
+    gated = tables["PROFILE_HOOKS"]
+    require({key: len(values) for key, values in gated.items()} == {PACKAGE: 1, UFPC: 1, DRAGOON: 3},
+            "review QA profile hook coverage")
+    paths = package_paths("core11" if profile == "core11" else "full17")
+    providers = {"SRA": paths["dizhuan.sralib"] / "1.7/Assemblies/SRALib.dll",
+                 "CombatExtended": paths["ceteam.combatextended"] / "Assemblies/CombatExtended.dll"}
+    if DRAGOON in paths:
+        providers["Exosuit"] = paths["aoba.exosuit.framework"] / "1.7/Assemblies/Exosuit.dll"
+    assemblies = {}
+    for package, entries in gated.items():
+        if package not in paths:
+            continue
+        for module, original, callback, signature in entries:
+            dll = providers[original.split(".")[0]]
+            if dll not in assemblies:
+                assemblies[dll] = subprocess.check_output(
+                    ["ilspycmd", "--disable-updatecheck", "--ilcode", dll], text=True)
+            check_hook_signature(assemblies[dll], original, signature)
+            hooks[module].append(("transpiler", original, callback))
+            print(f"{package}: {module}.{callback} -> {original}({signature})")
+    return hooks
 
 
 def check_callbacks(module, il, hooks):
     methods = re.findall(r"// end of method (\S+)", il)
     require(methods, f"{module}: cannot read IL method declarations")
     auxiliary = [m for m in methods if m.endswith(("::Prepare", "::Cleanup", "::TargetMethod", "::TargetMethods"))]
-    require(sorted(auxiliary) == sorted(TARGET_SELECTORS.get(module, ())),
+    require(sorted(auxiliary) == sorted(HARMONY_AUXILIARIES.get(module, ())),
             f"{module}: review Harmony auxiliary names: {auxiliary}")
     owner = PACKAGE + "." + module.split(".")[-1].lower()
     require(f'ldstr "{owner}"' in il, f"{module}: missing Harmony owner {owner}")
@@ -212,16 +250,34 @@ def check_callbacks(module, il, hooks):
                 body.count("ArmorUtilityCE::GetAfterArmorDamage(") == 1 and
                 body.count("ArmorUtility::GetPostArmorDamage(") == int(module == "UFHI.Arms"),
                 f"{module}: review SRA armor routing")
+    if module == "UFHI.Gear":
+        prepare = body.partition("// end of method AreaArmor::Prepare")[0].rsplit(".method ", 1)[-1]
+        require(re.search(r"static\s+bool Prepare \(\)", prepare) and 'ldstr "UFC_SA_cut"' in prepare
+                and "Verse.DamageDef>::GetNamedSilentFail(string)" in prepare
+                and "AreaArmor::IsUfpcCut(" in prepare and 'ldstr "Kindseal.UFPC"' in body
+                and "get_PackageIdPlayerFacing()" in body
+                and "DamageInfo::get_Tool()" in body and "isinst UFHI.Gear.Verb_MeleeAreaCE" in body,
+                "Gear: review optional UFPC Harmony Prepare and melee hit guard")
+        install = il.partition("// end of method DragoonSweep::Install")[0].rsplit(".method ", 1)[-1]
+        require(methods.count("DragoonSweep::Install") == 1 and "call void UFHI.Gear.DragoonSweep::Install(" in il
+                and install.count("HarmonyLib.Harmony::Patch(") == 3
+                and all(f'ldstr "{name}"' in install for name in (
+                    "KTMD_ENERGYSword", "KindSeal.MobileDragoon", "WG_HeavySweep", "Aoba.Exosuit.Framework",
+                    "Exosuit.Verb_MeleeSweep", "DoSweep", "GetDeflectDamageInfo", "DoParry"))
+                and all(methods.count("DragoonSweep::" + name) == 1 and f'ldstr "{name}"' in install
+                        for name in ("TagSector", "SweepDeflection", "Riposte")),
+                "Gear: review conditional Exosuit sweep, deflection and riposte hooks")
+    elif module in SRA_BRIDGES:
         require('ldstr "KT_Setting.SimpleClass+Ado"' in il and 'ldstr "Doing"' in il and
                 all(f"Settings_KT::Weapon_Patch{i}_KT" in il for i in (5, 6, 7)),
                 f"{module}: review UFHI weapon settings bridge")
     print(f"{module}: {len(hooks)} QA callback declarations, Harmony auxiliary names {sorted(auxiliary)}")
 
 
-def check_types():
+def check_types(profile):
     types = set()
     required = set()
-    hooks = required_hooks()
+    hooks = required_hooks(profile)
     for module in BUILD:
         dll = MOD / "Assemblies" / f"{module}.dll"
         output = subprocess.check_output(["ilspycmd", "--disable-updatecheck", "-l", "c", dll], text=True)
@@ -246,31 +302,36 @@ def check_types():
     print(f"{len(BUILD)} DLL namespaces, {len(required)} source/XML types OK", flush=True)
 
 
-def verify(files):
+def check_light_provider(dll, component):
+    output = subprocess.check_output(["ilspycmd", "--disable-updatecheck", "-l", "c", dll], text=True)
+    require(f"Class {component}" in output.splitlines(), f"{dll.name}: missing {component}")
+
+
+def verify(files, profile, with_ufli):
     check_layout(files)
-    about = ET.parse(MOD / "About/About.xml")
-    require(about.findtext("packageId") == PACKAGE, "unexpected packageId")
-    dependencies = {"brrainz.harmony", "dizhuan.sralib", "kindseal.lol", "ceteam.combatextended"}
-    for path in ("loadAfter/li", "modDependencies/li/packageId"):
-        missing = dependencies - {li.text.strip().lower() for li in about.findall(path)}
-        require(not missing, f"missing {path}: {sorted(missing)}")
-    check_types()
+    check_xml(profile, with_ufli)
+    if profile != "core11":
+        check_light_provider(WORKSHOP / "3565275325/1.7/Assemblies/SRALib.dll", FALLBACK)
+    if with_ufli:
+        check_light_provider(package_paths("full17", True)[UFLI] / "1.7/Assemblies/UFLIFB.dll", ORIGINAL)
+    check_types(profile)
     failed = []
     for command in (["tools/check_lasers.py", "--il"], ["modules/Arms/check.py"]):
         if subprocess.run(["python3", "-B", *command], cwd=ROOT).returncode:
             failed.append(command[0])
-    check_xml()
     require(not failed, f"failed checks: {failed}")
-    require(inventory(MOD) == files, "mod/ changed during verification; repeat after edits finish")
-    print("Full mod static checks passed")
+    after = inventory(MOD)
+    changed = sorted(k for k in files.keys() | after.keys() if files.get(k) != after.get(k))
+    require(not changed, f"mod/ changed during verification: {changed}; repeat after edits finish")
+    print(f"Full mod static checks passed: {profile}, additional UFLI={with_ufli}")
 
 
 def run(args):
-    if args.action == "plan":
-        check_paths()
-        return
+    if args.action != "manifest":
+        check_paths(args.profile, args.with_ufli)
+        if args.action == "plan":
+            return
     if args.action == "build":
-        check_paths()
         # Missing build products are normal on a fresh checkout. Reject foreign files before writing.
         unexpected = inventory(MOD).keys() - EXPECTED
         require(not unexpected, f"unexpected package files: {sorted(unexpected)}")
@@ -285,12 +346,10 @@ def run(args):
         return
     for name, digest in files.items():
         print(digest, name)
-    if args.action == "check":
-        check_paths()
     if args.qa_summary:
         check_report(files, json.loads(args.qa_summary.read_text()))
     sys.stdout.flush()
-    verify(files)
+    verify(files, args.profile, args.with_ufli)
 
 
 def main():
@@ -299,7 +358,10 @@ def main():
     parser.add_argument("--full-mod", required=True, action="store_true",
                         help="select all of mod/ as QA's read-only patched input")
     parser.add_argument("--qa-summary", type=Path, help="compare an existing QA summary.json during check")
+    profile_options(parser)
     args = parser.parse_args()
+    if args.action == "manifest" and (args.profile != "both" or args.with_ufli):
+        parser.error("manifest inventories files only; select profiles for plan, build or check")
     if args.qa_summary and args.action != "check":
         parser.error("--qa-summary requires check")
     fd = os.open(ROOT, os.O_RDONLY | os.O_DIRECTORY)
