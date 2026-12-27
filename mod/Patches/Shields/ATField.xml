@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- 1.7 ships both entries. Only remove the stale sibling of the integrated class. -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="KT_ATFieldGenerator" and thingClass="IntegratedDeflectorShields.IntegratedGenerator"]/thingClass[.="ATFieldGenerator.Building_ATFieldGenerator"]</xpath>
+    <match Class="PatchOperationRemove">
+      <xpath>Defs/ThingDef[defName="KT_ATFieldGenerator" and thingClass="IntegratedDeflectorShields.IntegratedGenerator"]/thingClass[.="ATFieldGenerator.Building_ATFieldGenerator"]</xpath>
+    </match>
+  </Operation>
+</Patch>
