@@ -1,0 +1,540 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <!-- Only the properties object changes. SRA/Verse still owns every Thing class. -->
+  <Operation Class="PatchOperationAttributeAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_510MMCannon" or defName="Bullet_KT_510MMCannon_II" or defName="Bullet_KT_Massdriver" or defName="Bullet_KT_Massdriver_II" or defName="Bullet_KT100MMCANNON" or defName="Bullet_KT100MMCANNON_II"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHI.Turrets.TurretProjectileProperties</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAttributeAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT100MMCANNON_II_bulletLaunches" or defName="Bullet_KT203MMCANNON" or defName="Bullet_KT203MMCANNON_II" or defName="Bullet_20MMAC" or defName="Bullet_KT381MMCANNON" or defName="Bullet_KT381MMCANNON_II"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHI.Turrets.TurretProjectileProperties</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAttributeAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT57MMCANNON" or defName="Bullet_KTBEAMCANNON" or defName="Bullet_KT_Bunker" or defName="Bullet_KTDOOMCANNON" or defName="Bullet_KTDOOMCANNON_II" or defName="Bullet_KTDOOMCANNON_1_II"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHI.Turrets.TurretProjectileProperties</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAttributeAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KTDOOMCANNON_2_II" or defName="KTEMPMORTAR_BULLET" or defName="KT_Bullet_protontorpedo" or defName="KT_Firefigher_BULLET" or defName="Bullet_KTGRANTAUTOCANNON" or defName="Bullet_KT_LARGEAUTOCANNON"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHI.Turrets.TurretProjectileProperties</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAttributeAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_LARGEAUTOCANNON_missile" or defName="Bullet_KTLASERTURRET" or defName="Bullet_KTROCKET_IED" or defName="Bullet_KTROCKET" or defName="KTLM_BULLET" or defName="Bullet_KTMACHINEGUN"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHI.Turrets.TurretProjectileProperties</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAttributeAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KTMACHINEGUN_missile" or defName="Bullet_KTMGX94D" or defName="KT_Bullet_missile" or defName="KT_Bullet_Doom_missile" or defName="KT_Bullet_Doom_missile_bulletLaunches" or defName="KTNarcotic_MORTAR_BULLET"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHI.Turrets.TurretProjectileProperties</value>
+  </Operation>
+
+  <Operation Class="PatchOperationAttributeAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KTSHOTGUN" or defName="Bullet_KT_Sniper_turret" or defName="Bullet_KTTranquilizerTurret"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHI.Turrets.TurretProjectileProperties</value>
+  </Operation>
+
+  <!-- UFHI direct hits. Keep Verse and CE penetration in the same units. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_20MMAC"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>50</armorPenetrationSharp>
+      <armorPenetrationBlunt>24</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_20MMAC"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>50</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KTMACHINEGUN"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>80</armorPenetrationSharp>
+      <armorPenetrationBlunt>24</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KTMACHINEGUN"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>80</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Bunker"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>90</armorPenetrationSharp>
+      <armorPenetrationBlunt>18</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Bunker"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>90</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KTMGX94D"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>12</armorPenetrationSharp>
+      <armorPenetrationBlunt>12</armorPenetrationBlunt>
+      <armorPenetrationBase>12</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Sniper_turret"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>150</armorPenetrationSharp>
+      <armorPenetrationBlunt>150</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Sniper_turret"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>150</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_LARGEAUTOCANNON"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>100</armorPenetrationSharp>
+      <armorPenetrationBlunt>104</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_LARGEAUTOCANNON"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>100</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KTGRANTAUTOCANNON"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>135</armorPenetrationSharp>
+      <armorPenetrationBlunt>144</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KTGRANTAUTOCANNON"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>135</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KTSHOTGUN"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>4.52</armorPenetrationBlunt>
+      <pelletCount>6</pelletCount>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KTSHOTGUN"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>4.52</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <!-- KTBeamBypassShields inherits Heat from Beam. Keep the original 2.0. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KTBEAMCANNON"]/projectile</xpath>
+    <value>
+      <isInstant>true</isInstant>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KTLASERTURRET"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>120</armorPenetrationSharp>
+      <armorPenetrationBlunt>70</armorPenetrationBlunt>
+      <isInstant>true</isInstant>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KTLASERTURRET"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>120</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_TurretGun_Tachyon_Lances"]/verbs/li/beamArmorPenetration</xpath>
+    <value>
+      <beamArmorPenetration>800</beamArmorPenetration>
+    </value>
+  </Operation>
+
+  <!-- Sharp warheads. The two Doom children use their actual stage, not the carrier AP. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_protontorpedo"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>120</armorPenetrationSharp>
+      <armorPenetrationBlunt>140</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_protontorpedo"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>120</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KTDOOMCANNON_1_II"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>200</armorPenetrationSharp>
+      <armorPenetrationBlunt>600</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KTDOOMCANNON_1_II"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>200</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KTDOOMCANNON_2_II"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>120</armorPenetrationSharp>
+      <armorPenetrationBlunt>200</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KTDOOMCANNON_2_II"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>120</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KTNarcotic_MORTAR_BULLET"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>65</armorPenetrationSharp>
+      <armorPenetrationBlunt>2</armorPenetrationBlunt>
+      <armorPenetrationBase>65</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT203MMCANNON"]/modExtensions/li/multiexplosions/li[damageDef="KTBomb_EMPTY"]/armorPenetration</xpath>
+    <value>
+      <armorPenetration>100</armorPenetration>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT381MMCANNON" or defName="Bullet_KTDOOMCANNON" or defName="Bullet_KTDOOMCANNON_II" or defName="Bullet_KT_510MMCannon" or defName="Bullet_KT_510MMCannon_II"]/modExtensions/li/multiexplosions/li[damageDef="KTBomb_EMPTY"]/armorPenetration</xpath>
+    <value>
+      <armorPenetration>120</armorPenetration>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KTDOOMCANNON_1_II"]/modExtensions/li/multiexplosions/li[damageDef="KTBomb_EMPTY_50P"]/armorPenetration</xpath>
+    <value>
+      <armorPenetration>200</armorPenetration>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KTDOOMCANNON_2_II"]/modExtensions/li/multiexplosions/li[damageDef="KTBomb_EMPTY_10P"]/armorPenetration</xpath>
+    <value>
+      <armorPenetration>120</armorPenetration>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_protontorpedo"]/modExtensions/li/multiexplosions/li[damageDef="KTBLUEBomb"]/armorPenetration</xpath>
+    <value>
+      <armorPenetration>120</armorPenetration>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KTLASERTURRET"]/modExtensions/li/MultiExplosive_Beams/li[damageDef="KTBLUEBomb_slow"]/armorPenetration</xpath>
+    <value>
+      <armorPenetration>120</armorPenetration>
+    </value>
+  </Operation>
+
+  <!-- CE Bomb is blunt. Base pressure is 0.4 times the primary blast damage. -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT57MMCANNON" or defName="Bullet_KTMACHINEGUN_missile"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>20</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT57MMCANNON" or defName="Bullet_KTMACHINEGUN_missile"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>20</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT100MMCANNON"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>40</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT100MMCANNON"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>40</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT100MMCANNON_II"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>24</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT100MMCANNON_II"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>24</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT100MMCANNON_II_bulletLaunches"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>16</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT100MMCANNON_II_bulletLaunches"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>16</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT203MMCANNON"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>160</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT203MMCANNON"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>160</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT381MMCANNON"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>260</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT381MMCANNON"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>260</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KTDOOMCANNON"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>2000</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KTDOOMCANNON"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>2000</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KTDOOMCANNON_II"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>1200</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KTDOOMCANNON_II"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>1200</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KTLM_BULLET"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>32</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KTLM_BULLET"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>32</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_LARGEAUTOCANNON_missile"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>30</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_LARGEAUTOCANNON_missile"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>30</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_missile"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>320</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_missile"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>320</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_Doom_missile"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>600</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_Doom_missile"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>600</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_Doom_missile_bulletLaunches"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>200</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_Doom_missile_bulletLaunches"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>200</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_510MMCannon" or defName="Bullet_KT_510MMCannon_II"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>600</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_510MMCannon" or defName="Bullet_KT_510MMCannon_II"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>600</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Massdriver"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>48000</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Massdriver"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>48000</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Massdriver_II"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>8000</armorPenetrationBlunt>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Massdriver_II"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>8000</armorPenetrationBase>
+    </value>
+  </Operation>
+
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KTROCKET"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>16</armorPenetrationBlunt>
+      <armorPenetrationBase>16</armorPenetrationBase>
+    </value>
+  </Operation>
+
+</Patch>

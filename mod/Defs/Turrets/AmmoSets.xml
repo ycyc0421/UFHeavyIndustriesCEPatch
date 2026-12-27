@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- One supply item per feed. SRA keeps its own HEAP and IED selection. -->
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_AmmoSet_KT20MMACTurret</defName>
+    <label>.50 BMG (UFHI)</label>
+    <ammoTypes>
+      <Ammo_50BMG_FMJ>Bullet_20MMAC</Ammo_50BMG_FMJ>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_AmmoSet_KTMACHINEGUN</defName>
+    <label>.50 BMG (UFHI)</label>
+    <ammoTypes>
+      <Ammo_50BMG_FMJ>Bullet_KTMACHINEGUN</Ammo_50BMG_FMJ>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_AmmoSet_KT_Bunker</defName>
+    <label>7.62×51 mm NATO (UFHI)</label>
+    <ammoTypes>
+      <Ammo_762x51mmNATO_FMJ>Bullet_KT_Bunker</Ammo_762x51mmNATO_FMJ>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_AmmoSet_KTMGX94D</defName>
+    <label>5.56×45 mm NATO (UFHI)</label>
+    <ammoTypes>
+      <Ammo_556x45mmNATO_FMJ>Bullet_KTMGX94D</Ammo_556x45mmNATO_FMJ>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_AmmoSet_KT_Sniper_turret</defName>
+    <label>.50 BMG AP (UFHI)</label>
+    <ammoTypes>
+      <Ammo_50BMG_AP>Bullet_KT_Sniper_turret</Ammo_50BMG_AP>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_AmmoSet_KT_LARGEAUTOCANNON</defName>
+    <label>25×137 mm NATO (UFHI)</label>
+    <ammoTypes>
+      <Ammo_25x137mmNATO_AP>Bullet_KT_LARGEAUTOCANNON</Ammo_25x137mmNATO_AP>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_AmmoSet_KTGRANTAUTOCANNON</defName>
+    <label>30×173 mm NATO (UFHI)</label>
+    <ammoTypes>
+      <Ammo_30x173mmNATO_AP>Bullet_KTGRANTAUTOCANNON</Ammo_30x173mmNATO_AP>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_AmmoSet_KTSHOTGUN</defName>
+    <label>12 gauge (UFHI)</label>
+    <ammoConsumedPerShot>6</ammoConsumedPerShot>
+    <ammoTypes>
+      <Ammo_12Gauge_Buck>Bullet_KTSHOTGUN</Ammo_12Gauge_Buck>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_AmmoSet_KT57MMCANNON</defName>
+    <label>57×438 mm HE (UFHI)</label>
+    <ammoTypes>
+      <Ammo_57x438mmBofors_HE>Bullet_KT57MMCANNON</Ammo_57x438mmBofors_HE>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_AmmoSet_KT100MMCANNON</defName>
+    <label>100×695 mm R HE (UFHI)</label>
+    <ammoTypes>
+      <Ammo_100x695mmRCannonShell_HE>Bullet_KT100MMCANNON</Ammo_100x695mmRCannonShell_HE>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_AmmoSet_KTROCKETTurret</defName>
+    <label>57 mm HE (UFHI)</label>
+    <ammoTypes>
+      <Ammo_57mmRocket_HE>Bullet_KTROCKET</Ammo_57mmRocket_HE>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_AmmoSet_KTEMPMORTAR</defName>
+    <label>81 mm EMP (UFHI)</label>
+    <isMortarAmmoSet>true</isMortarAmmoSet>
+    <ammoTypes>
+      <Shell_EMP>KTEMPMORTAR_BULLET</Shell_EMP>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_AmmoSet_KT_FirefigherTurret</defName>
+    <label>81 mm firefoam (UFHI)</label>
+    <isMortarAmmoSet>true</isMortarAmmoSet>
+    <ammoTypes>
+      <Shell_Firefoam>KT_Firefigher_BULLET</Shell_Firefoam>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+
+</Defs>
