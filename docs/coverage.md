@@ -108,7 +108,7 @@ CE 源码从 `upstream/CE-source/Source/CombatExtended` 起算。父补丁取 `u
 - 按 UFHI LoadFolders.xml 取目录，用 `tools/check_package_xml.py` 的 Composition 在内存叠加整包。Odyssey、MoeLotl 武器、其他顶层依赖整体开关、genericAmmo 共 16 组，每组通过主弹与物资唯一链接、肩炮断言，各有 46 或 47 个 AmmoSet。主表用全量条件，嵌套依赖按字段记录。按本包 ParentName 读取列表、标量与 Inherit=False，外部父类只核本文所引分支。
 - 只追运行字段。XML 注释、说明、标签同名、条件测试、只读 `Laser.xml` 和单独 AmmoLink 均不构成发射证据。旧基线锁定分组、名称和旧状态的逐键摘要。合成或关键证据变化时需复审。
 - 生成器调用 `tools/check_lasers.py --il` 复查原生盾效与母子弹链，逐组核对过载弹及三种拦截器配置。对交付 DLL 按方法体核关键 call/callvirt、返射委托签名与调用、CE 源码守卫和 Core 父补丁。交付 DLL 在检查前后比对完整 SHA-256，以下列前 12 位。
-  `UFHI.Arms.dll` 4b3fd7529ced、`UFHI.Gear.dll` df2248b686c9、`UFHI.Shields.dll` 5ad6231bcc81、`UFHI.Turrets.dll` b9a17c4d4ad8、`UFHICE.NativeArms.dll` 10fe6ee03f97。
+  `UFHI.Arms.dll` 4b3fd7529ced、`UFHI.Gear.dll` 192ade91885b、`UFHI.Shields.dll` 44a020a3701c、`UFHI.Turrets.dll` ad22c1348c3d、`UFHICE.NativeArms.dll` 10fe6ee03f97。
 
 独立 QA 留证范围包括实际加载条件与补丁顺序、切换及供弹、弹体归属和护甲分段、重复技能字段、过载弹实际跨界与 EMP 停机、盾与近防竞争、跨图落点、空袭与轨道效果。主表按离线证据分类，步行机实测见上文专项记录。
 
