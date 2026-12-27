@@ -1,0 +1,715 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Patch>
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/ThingDef[defName="KT_MoeLotl_Gatling"]</xpath>
+    <match Class="PatchOperationSequence">
+      <operations>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/ThingDef[defName="KT_MoeLotl_Gatling"]/weaponTags</xpath>
+          <value>
+            <li>Patched</li>
+          </value>
+        </li>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/ThingDef[defName="KT_MoeLotl_Gatling"]/statBases</xpath>
+          <value>
+            <Bulk>16</Bulk>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/ThingDef[defName="KT_MoeLotl_Gatling"]/verbs/li/range</xpath>
+          <value>
+            <range>55</range>
+          </value>
+        </li>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/ThingDef[defName="KT_MoeLotl_Gatling"]/comps</xpath>
+          <value>
+            <li Class="CombatExtended.CompProperties_AmmoUser">
+              <ammoSet>UFHI_Arms_KT_MoeLotl_Gatling</ammoSet>
+              <magazineSize>100</magazineSize>
+              <reloadTime>4</reloadTime>
+            </li>
+          </value>
+        </li>
+      </operations>
+    </match>
+  </Operation>
+  <Operation Class="CombatExtended.PatchOperationSettingsConditional">
+    <settingName>genericAmmo</settingName>
+    <match Class="PatchOperationSequence">
+      <operations>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/CombatExtended.AmmoSetDef[defName="UFHI_Arms_KT_101Rifle"]/ammoTypes</xpath>
+          <value>
+            <ammoTypes>
+              <Ammo_RifleCharged_AP>KT_Bullet_101Rifle</Ammo_RifleCharged_AP>
+            </ammoTypes>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/CombatExtended.AmmoSetDef[defName="UFHI_Arms_KT_101Rifle"]/label</xpath>
+          <value>
+            <label>Charged rifle cartridge (Conc.)</label>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/CombatExtended.AmmoSetDef[defName="UFHI_Arms_KT_Assassingun"]/ammoTypes</xpath>
+          <value>
+            <ammoTypes>
+              <Ammo_Shotgun_Slug>KT_Bullet_Assassingun</Ammo_Shotgun_Slug>
+            </ammoTypes>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/CombatExtended.AmmoSetDef[defName="UFHI_Arms_KT_Assassingun"]/label</xpath>
+          <value>
+            <label>shotgun shell (Slug)</label>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/CombatExtended.AmmoSetDef[defName="UFHI_Arms_KT_Boltgun"]/ammoTypes</xpath>
+          <value>
+            <ammoTypes>
+              <Ammo_LauncherGrenade_APHE>Bullet_KT_Boltgun</Ammo_LauncherGrenade_APHE>
+            </ammoTypes>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/CombatExtended.AmmoSetDef[defName="UFHI_Arms_KT_Boltgun"]/label</xpath>
+          <value>
+            <label>launcher grenade (AP-HE)</label>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/CombatExtended.AmmoSetDef[defName="UFHI_Arms_KT_BoltgunP"]/ammoTypes</xpath>
+          <value>
+            <ammoTypes>
+              <Ammo_LauncherGrenade_HE>Bullet_KT_BoltgunP</Ammo_LauncherGrenade_HE>
+            </ammoTypes>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/CombatExtended.AmmoSetDef[defName="UFHI_Arms_KT_BoltgunP"]/label</xpath>
+          <value>
+            <label>launcher grenade (HE)</label>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/CombatExtended.AmmoSetDef[defName="UFHI_Arms_KT_MG142D"]/ammoTypes</xpath>
+          <value>
+            <ammoTypes>
+              <Ammo_RifleCharged>KT_MG142D_Bullet</Ammo_RifleCharged>
+            </ammoTypes>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/CombatExtended.AmmoSetDef[defName="UFHI_Arms_KT_MG142D"]/label</xpath>
+          <value>
+            <label>Charged rifle cartridge</label>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/CombatExtended.AmmoSetDef[defName="UFHI_Arms_KT_SealMG"]/ammoTypes</xpath>
+          <value>
+            <ammoTypes>
+              <Ammo_RifleCharged_AP>KT_Bullet_SealMG</Ammo_RifleCharged_AP>
+            </ammoTypes>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/CombatExtended.AmmoSetDef[defName="UFHI_Arms_KT_SealMG"]/label</xpath>
+          <value>
+            <label>Charged rifle cartridge (Conc.)</label>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/CombatExtended.AmmoSetDef[defName="UFHI_Arms_KT_SniperII"]/ammoTypes</xpath>
+          <value>
+            <ammoTypes>
+              <Ammo_RifleCharged_AP>KT_SniperII_Bullet</Ammo_RifleCharged_AP>
+            </ammoTypes>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/CombatExtended.AmmoSetDef[defName="UFHI_Arms_KT_SniperII"]/label</xpath>
+          <value>
+            <label>Charged rifle cartridge (Conc.)</label>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/CombatExtended.AmmoSetDef[defName="UFHI_Arms_KT_Special_SMG"]/ammoTypes</xpath>
+          <value>
+            <ammoTypes>
+              <Ammo_RifleCharged>KT_Bullet_Special_SMG</Ammo_RifleCharged>
+            </ammoTypes>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/CombatExtended.AmmoSetDef[defName="UFHI_Arms_KT_Special_SMG"]/label</xpath>
+          <value>
+            <label>Charged rifle cartridge</label>
+          </value>
+        </li>
+      </operations>
+    </match>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KTLaserArraygun" or defName="KT_101Rifle" or defName="KT_AG_TANK_Turret" or defName="KT_AG_TANK_turret_AAGUN"]/weaponTags</xpath>
+    <value>
+      <li>Patched</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_AG_TANK_turret_Rocket" or defName="KT_Assassingun" or defName="KT_BIO_CATGIRL_Machinegun" or defName="KT_Battle_walker_main_autogun"]/weaponTags</xpath>
+    <value>
+      <li>Patched</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Battle_walker_main_gatling_gun" or defName="KT_Boltgun" or defName="KT_BoltgunP" or defName="KT_Bow_Great"]/weaponTags</xpath>
+    <value>
+      <li>Patched</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_DoomLauncher" or defName="KT_Drone_Ghost_gun" or defName="KT_HEAVYLASERCANNON" or defName="KT_HMG"]/weaponTags</xpath>
+    <value>
+      <li>Patched</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_LMG" or defName="KT_LaserDMR" or defName="KT_MG142D" or defName="KT_Main_battlewalker_main_gun"]/weaponTags</xpath>
+    <value>
+      <li>Patched</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Mininggun" or defName="KT_Rumbler" or defName="KT_SKGUN" or defName="KT_SPEAR"]/weaponTags</xpath>
+    <value>
+      <li>Patched</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SealMG" or defName="KT_Sniper" or defName="KT_SniperII" or defName="KT_Sniperknife"]/weaponTags</xpath>
+    <value>
+      <li>Patched</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Special_SMG" or defName="KT_Tranquilizer" or defName="KT_WLL" or defName="KT_WSGW"]/weaponTags</xpath>
+    <value>
+      <li>Patched</li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KTLaserArraygun" or defName="KT_Boltgun" or defName="KT_LaserDMR" or defName="KT_Mininggun"]/statBases</xpath>
+    <value>
+      <Bulk>10</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SPEAR" or defName="KT_Sniper" or defName="KT_SniperII"]/statBases</xpath>
+    <value>
+      <Bulk>10</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KTLaserArraygun"]/verbs/li/range</xpath>
+    <value>
+      <range>30</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KTLaserArraygun"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KTLaserArraygun</ammoSet>
+        <magazineSize>90</magazineSize>
+        <reloadTime>5</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_101Rifle"]/statBases</xpath>
+    <value>
+      <Bulk>7</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_101Rifle"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KT_101Rifle</ammoSet>
+        <magazineSize>8</magazineSize>
+        <reloadTime>4</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_AG_TANK_LMG" or defName="KT_BIO_CATGIRL_ghost_turret" or defName="KT_JETPACK_TURRET_GUN" or defName="KT_Main_battlewalker_EMPlauncher"]</xpath>
+    <value>
+      <weaponTags>
+        <li>Patched</li>
+      </weaponTags>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Main_battlewalker_machinegun" or defName="KT_Main_battlewalker_war_tramples"]</xpath>
+    <value>
+      <weaponTags>
+        <li>Patched</li>
+      </weaponTags>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_AG_TANK_LMG" or defName="KT_BIO_CATGIRL_Machinegun" or defName="KT_BoltgunP" or defName="KT_SKGUN"]/statBases</xpath>
+    <value>
+      <Bulk>12</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_AG_TANK_Turret"]/statBases</xpath>
+    <value>
+      <Bulk>40</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_AG_TANK_turret_AAGUN"]/statBases</xpath>
+    <value>
+      <Bulk>32</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_AG_TANK_turret_Rocket"]/statBases</xpath>
+    <value>
+      <Bulk>36</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Assassingun"]/statBases</xpath>
+    <value>
+      <Bulk>3</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Assassingun"]/verbs/li/range</xpath>
+    <value>
+      <range>16</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Assassingun"]</xpath>
+    <value>
+      <comps>
+        <li Class="CombatExtended.CompProperties_AmmoUser">
+          <ammoSet>UFHI_Arms_KT_Assassingun</ammoSet>
+          <magazineSize>2</magazineSize>
+          <reloadTime>3</reloadTime>
+        </li>
+      </comps>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_BIO_CATGIRL_ghost_turret" or defName="KT_JETPACK_TURRET_GUN"]/statBases</xpath>
+    <value>
+      <Bulk>0.1</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Battle_walker_main_autogun"]/statBases</xpath>
+    <value>
+      <Bulk>42</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Battle_walker_main_gatling_gun"]/statBases</xpath>
+    <value>
+      <Bulk>48</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Boltgun"]/verbs/li/range</xpath>
+    <value>
+      <range>62</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Boltgun"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KT_Boltgun</ammoSet>
+        <magazineSize>24</magazineSize>
+        <reloadTime>4.5</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_BoltgunP"]/verbs/li/range</xpath>
+    <value>
+      <range>85</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_BoltgunP"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KT_BoltgunP</ammoSet>
+        <magazineSize>12</magazineSize>
+        <reloadTime>4.5</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Bow_Great"]/statBases</xpath>
+    <value>
+      <Bulk>5</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Bow_Great"]/verbs/li/range</xpath>
+    <value>
+      <range>50</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Bow_Great"]</xpath>
+    <value>
+      <comps>
+        <li Class="CombatExtended.CompProperties_AmmoUser">
+          <ammoSet>UFHI_Arms_KT_Bow_Great</ammoSet>
+          <magazineSize>80</magazineSize>
+          <reloadTime>4</reloadTime>
+        </li>
+      </comps>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_DoomLauncher"]/statBases</xpath>
+    <value>
+      <Bulk>22</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_DoomLauncher"]/verbs/li/range</xpath>
+    <value>
+      <range>70</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_DoomLauncher"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KT_DoomLauncher</ammoSet>
+        <magazineSize>1</magazineSize>
+        <reloadTime>6</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Drone_Ghost_gun"]/statBases</xpath>
+    <value>
+      <Bulk>6</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_HEAVYLASERCANNON"]/statBases</xpath>
+    <value>
+      <Bulk>15</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_HEAVYLASERCANNON" or defName="KT_WLL"]/verbs/li/range</xpath>
+    <value>
+      <range>90</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_HEAVYLASERCANNON"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KT_HEAVYLASERCANNON</ammoSet>
+        <magazineSize>6</magazineSize>
+        <reloadTime>6</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_HMG" or defName="KT_Main_battlewalker_machinegun"]/statBases</xpath>
+    <value>
+      <Bulk>14</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_HMG"]/verbs/li/range</xpath>
+    <value>
+      <range>80</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_HMG"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KT_HMG</ammoSet>
+        <magazineSize>180</magazineSize>
+        <reloadTime>6</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_LMG" or defName="KT_Tranquilizer"]/statBases</xpath>
+    <value>
+      <Bulk>9</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_LMG"]/verbs/li/range</xpath>
+    <value>
+      <range>64</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_LMG"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KT_LMG</ammoSet>
+        <magazineSize>120</magazineSize>
+        <reloadTime>4.5</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_LaserDMR"]/verbs/li/range</xpath>
+    <value>
+      <range>100</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_LaserDMR"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KT_LaserDMR</ammoSet>
+        <magazineSize>36</magazineSize>
+        <reloadTime>4.5</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_MG142D" or defName="KT_Main_battlewalker_EMPlauncher"]/statBases</xpath>
+    <value>
+      <Bulk>16</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_MG142D" or defName="KT_SKGUN"]/verbs/li/range</xpath>
+    <value>
+      <range>65</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_MG142D"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KT_MG142D</ammoSet>
+        <magazineSize>100</magazineSize>
+        <reloadTime>5</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Main_battlewalker_main_gun"]/statBases</xpath>
+    <value>
+      <Bulk>60</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Main_battlewalker_war_tramples"]/statBases</xpath>
+    <value>
+      <Bulk>0</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Mininggun"]/verbs/li/range</xpath>
+    <value>
+      <range>18</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Mininggun"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KT_Mininggun</ammoSet>
+        <magazineSize>12</magazineSize>
+        <reloadTime>4</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Rumbler"]/statBases</xpath>
+    <value>
+      <Bulk>11.5</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Rumbler"]/verbs/li/range</xpath>
+    <value>
+      <range>110</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Rumbler"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KT_Rumbler</ammoSet>
+        <magazineSize>3</magazineSize>
+        <reloadTime>5</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SKGUN"]</xpath>
+    <value>
+      <comps>
+        <li Class="CombatExtended.CompProperties_AmmoUser">
+          <ammoSet>UFHI_Arms_KT_SKGUN</ammoSet>
+          <magazineSize>45</magazineSize>
+          <reloadTime>5</reloadTime>
+        </li>
+      </comps>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_SPEAR"]/verbs/li/range</xpath>
+    <value>
+      <range>75</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SPEAR"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KT_SPEAR</ammoSet>
+        <magazineSize>12</magazineSize>
+        <reloadTime>4</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SealMG"]/statBases</xpath>
+    <value>
+      <Bulk>20</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_SealMG"]/verbs/li/range</xpath>
+    <value>
+      <range>88</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SealMG"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KT_SealMG</ammoSet>
+        <magazineSize>64</magazineSize>
+        <reloadTime>6</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Sniper"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KT_Sniper</ammoSet>
+        <magazineSize>10</magazineSize>
+        <reloadTime>4.5</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SniperII"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KT_SniperII</ammoSet>
+        <magazineSize>6</magazineSize>
+        <reloadTime>5</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Sniperknife"]/statBases</xpath>
+    <value>
+      <Bulk>1</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Sniperknife"]/verbs/li/range</xpath>
+    <value>
+      <range>40</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Special_SMG"]/statBases</xpath>
+    <value>
+      <Bulk>4</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Special_SMG"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KT_Special_SMG</ammoSet>
+        <magazineSize>60</magazineSize>
+        <reloadTime>3.5</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Tranquilizer"]/verbs/li/range</xpath>
+    <value>
+      <range>39</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Tranquilizer"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KT_Tranquilizer</ammoSet>
+        <magazineSize>50</magazineSize>
+        <reloadTime>4</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_WLL"]/statBases</xpath>
+    <value>
+      <Bulk>12.5</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_WLL"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KT_WLL</ammoSet>
+        <magazineSize>4</magazineSize>
+        <reloadTime>5</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_WSGW"]/statBases</xpath>
+    <value>
+      <Bulk>35</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_WSGW"]/comps</xpath>
+    <value>
+      <li Class="CombatExtended.CompProperties_AmmoUser">
+        <ammoSet>UFHI_Arms_KT_WSGW</ammoSet>
+        <magazineSize>1</magazineSize>
+        <reloadTime>6</reloadTime>
+      </li>
+    </value>
+  </Operation>
+</Patch>

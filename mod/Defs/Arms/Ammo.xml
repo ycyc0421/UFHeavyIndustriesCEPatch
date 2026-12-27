@@ -1,0 +1,176 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Defs>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KTLaserArraygun</defName>
+    <label>laser charge pack</label>
+    <ammoTypes>
+      <Ammo_LaserChargePack>Bullet_KTLaserArraygun</Ammo_LaserChargePack>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_101Rifle</defName>
+    <label>8x35mm Charged (Conc.)</label>
+    <ammoTypes>
+      <Ammo_8x35mmCharged_AP>KT_Bullet_101Rifle</Ammo_8x35mmCharged_AP>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_Assassingun</defName>
+    <label>12 gauge shell (Slug)</label>
+    <ammoTypes>
+      <Ammo_12Gauge_Slug>KT_Bullet_Assassingun</Ammo_12Gauge_Slug>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_Boltgun</defName>
+    <label>20x42mm (AP-HE)</label>
+    <ammoTypes>
+      <Ammo_20x42mm_APHE>Bullet_KT_Boltgun</Ammo_20x42mm_APHE>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_BoltgunP</defName>
+    <label>25x40mm grenade (HE)</label>
+    <ammoTypes>
+      <Ammo_25x40mmGrenade_HE>Bullet_KT_BoltgunP</Ammo_25x40mmGrenade_HE>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_Bow_Great</defName>
+    <label>great arrow (steel)</label>
+    <ammoTypes>
+      <Ammo_GreatArrow_Steel>KT_Super_Arrow_Great</Ammo_GreatArrow_Steel>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_DoomLauncher</defName>
+    <label>Charged rocket (HE-C)</label>
+    <ammoTypes>
+      <Ammo_ChargedRocket>Bullet_KT_DoomLauncher</Ammo_ChargedRocket>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_HEAVYLASERCANNON</defName>
+    <label>laser charge pack</label>
+    <ammoTypes>
+      <Ammo_LaserChargePack>Bullet_KT_HEAVYLASERCANNON</Ammo_LaserChargePack>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_HMG</defName>
+    <label>laser charge pack</label>
+    <ammoTypes>
+      <Ammo_LaserChargePack>Bullet_KT_HMG</Ammo_LaserChargePack>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_LMG</defName>
+    <label>laser charge pack</label>
+    <ammoTypes>
+      <Ammo_LaserChargePack>Bullet_KT_HMG</Ammo_LaserChargePack>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_LaserDMR</defName>
+    <label>laser charge pack</label>
+    <ammoTypes>
+      <Ammo_LaserChargePack>Bullet_KT_LaserDMR</Ammo_LaserChargePack>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_MG142D</defName>
+    <label>6x24mm Charged</label>
+    <ammoTypes>
+      <Ammo_6x24mmCharged>KT_MG142D_Bullet</Ammo_6x24mmCharged>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_Mininggun</defName>
+    <label>laser charge pack</label>
+    <ammoTypes>
+      <Ammo_LaserChargePack>Bullet_KT_Mininggun</Ammo_LaserChargePack>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef MayRequire="fxz.moelotlzombie.update">
+    <defName>UFHI_Arms_KT_MoeLotl_Gatling</defName>
+    <label>laser charge pack</label>
+    <ammoTypes>
+      <Ammo_LaserChargePack>Bullet_KT_MoeLotl_Gatling</Ammo_LaserChargePack>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_Rumbler</defName>
+    <label>81mm mortar shell (HE)</label>
+    <ammoTypes>
+      <Shell_HighExplosive>Bullet_KT_Rumbler</Shell_HighExplosive>
+    </ammoTypes>
+    <modExtensions>
+      <li Class="CombatExtended.GenericLabelExtension">
+        <genericLabel>mortar shell (HE)</genericLabel>
+      </li>
+    </modExtensions>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_SKGUN</defName>
+    <label>laser charge pack</label>
+    <ammoTypes>
+      <Ammo_LaserChargePack>Bullet_KT_SKGUN</Ammo_LaserChargePack>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_SPEAR</defName>
+    <label>laser charge pack</label>
+    <ammoTypes>
+      <Ammo_LaserChargePack>Bullet_KT_SPEAR</Ammo_LaserChargePack>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_SealMG</defName>
+    <label>8x35mm Charged (Conc.)</label>
+    <ammoTypes>
+      <Ammo_8x35mmCharged_AP>KT_Bullet_SealMG</Ammo_8x35mmCharged_AP>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_Sniper</defName>
+    <label>laser charge pack</label>
+    <ammoTypes>
+      <Ammo_LaserChargePack>Bullet_KT_Sniper</Ammo_LaserChargePack>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_SniperII</defName>
+    <label>8x35mm Charged (Conc.)</label>
+    <ammoTypes>
+      <Ammo_8x35mmCharged_AP>KT_SniperII_Bullet</Ammo_8x35mmCharged_AP>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_Special_SMG</defName>
+    <label>6x24mm Charged</label>
+    <ammoTypes>
+      <Ammo_6x24mmCharged>KT_Bullet_Special_SMG</Ammo_6x24mmCharged>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_Tranquilizer</defName>
+    <label>poison dart</label>
+    <ammoTypes>
+      <Ammo_Dart_Venom>Bullet_KT_Tranquilizer</Ammo_Dart_Venom>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_WLL</defName>
+    <label>50mm rocket (HE)</label>
+    <ammoTypes>
+      <Ammo_50mmRocket_HE>KT_WLL_Bullet</Ammo_50mmRocket_HE>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHI_Arms_KT_WSGW</defName>
+    <label>Charged rocket (BB)</label>
+    <ammoTypes>
+      <Ammo_ChargedRocket_BB>Bullet_KT_WSGW</Ammo_ChargedRocket_BB>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+</Defs>

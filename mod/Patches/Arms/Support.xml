@@ -1,0 +1,229 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Patch>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/DamageDef[defName="FreeElectronLaserFlame"]</xpath>
+    <value>
+      <modExtensions>
+        <li Class="CombatExtended.DamageDefExtensionCE">
+          <isAmbientDamage>true</isAmbientDamage>
+          <canCauseWallFragmentation>false</canCauseWallFragmentation>
+        </li>
+      </modExtensions>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/DamageDef[defName="FreeElectronLaserFlame"]/defaultArmorPenetration</xpath>
+    <value>
+      <defaultArmorPenetration>1.5</defaultArmorPenetration>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="FreeElectronOrbitalLaserBeam"]/armorPenetration</xpath>
+    <value>
+      <armorPenetration>1.5</armorPenetration>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/UFHICHEOrbitalSupportLibrary.OrbitalWarheadDef[defName="UFHICHE_Area_bullet"]</xpath>
+    <match Class="PatchOperationSequence">
+      <operations>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/UFHICHEOrbitalSupportLibrary.OrbitalWarheadDef[defName="UFHICHE_HeavyHE"]/armorPenetration</xpath>
+          <value>
+            <armorPenetration>400</armorPenetration>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/UFHICHEOrbitalSupportLibrary.OrbitalWarheadDef[defName="UFHICHE_Area_bullet"]/armorPenetration</xpath>
+          <value>
+            <armorPenetration>400</armorPenetration>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/UFHICHEOrbitalSupportLibrary.OrbitalWarheadDef[defName="UFHICHE_Precision_Bullet"]/armorPenetration</xpath>
+          <value>
+            <armorPenetration>2000</armorPenetration>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/UFHICHEOrbitalSupportLibrary.OrbitalWarheadDef[defName="UFHICHE_Orbital_Narcotic_Bullet"]/armorPenetration</xpath>
+          <value>
+            <armorPenetration>65</armorPenetration>
+          </value>
+        </li>
+        <li Class="PatchOperationAttributeSet">
+          <xpath>Defs/ThingDef[defName="Bullet_OrbitalBombardment_Eden" or defName="Bullet_OrbitalBombardment_gas_Eden" or defName="Bullet_Orbital_missile_Eden" or defName="Bullet_Orbital_missile_Psychickiller"]/projectile</xpath>
+          <attribute>Class</attribute>
+          <value>UFHI.Arms.NativeRound</value>
+        </li>
+        <li Class="PatchOperationAttributeSet">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Eden_I" or defName="Bullet_Orbital_missile_Eden_II" or defName="Bullet_Orbital_missile_Eden_III"]/projectile</xpath>
+          <attribute>Class</attribute>
+          <value>UFHI.Arms.NativeRound</value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/ThingDef[defName="Bullet_OrbitalBombardment_Eden"]/projectile/armorPenetrationBase</xpath>
+          <value>
+            <armorPenetrationBase>1200</armorPenetrationBase>
+          </value>
+        </li>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/ThingDef[defName="Bullet_OrbitalBombardment_Eden" or defName="Bullet_Orbital_missile_Eden"]/projectile</xpath>
+          <value>
+            <armorPenetrationSharp>0</armorPenetrationSharp>
+          </value>
+        </li>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/ThingDef[defName="Bullet_OrbitalBombardment_Eden"]/projectile</xpath>
+          <value>
+            <armorPenetrationBlunt>1200</armorPenetrationBlunt>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/ThingDef[defName="Bullet_OrbitalBombardment_Eden"]/modExtensions/li/multiexplosions/li[damageDef="KT_SEALBomb_With_II_effect"]/armorPenetration</xpath>
+          <value>
+            <armorPenetration>1200</armorPenetration>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/ThingDef[defName="Bullet_OrbitalBombardment_gas_Eden"]/projectile/armorPenetrationBase</xpath>
+          <value>
+            <armorPenetrationBase>60</armorPenetrationBase>
+          </value>
+        </li>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/ThingDef[defName="Bullet_OrbitalBombardment_gas_Eden"]/projectile</xpath>
+          <value>
+            <armorPenetrationSharp>60</armorPenetrationSharp>
+          </value>
+        </li>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/ThingDef[defName="Bullet_OrbitalBombardment_gas_Eden"]/projectile</xpath>
+          <value>
+            <armorPenetrationBlunt>40</armorPenetrationBlunt>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/ThingDef[defName="Bullet_OrbitalBombardment_gas_Eden"]/modExtensions/li/multiexplosions/li[damageDef="KTBomb_EMPTY"]/armorPenetration</xpath>
+          <value>
+            <armorPenetration>60</armorPenetration>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Eden"]/projectile/armorPenetrationBase</xpath>
+          <value>
+            <armorPenetrationBase>48000</armorPenetrationBase>
+          </value>
+        </li>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Eden"]/projectile</xpath>
+          <value>
+            <armorPenetrationBlunt>48000</armorPenetrationBlunt>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Eden"]/modExtensions/li/multiexplosions/li[damageDef="KT_SEALBomb_With_effect"]/armorPenetration</xpath>
+          <value>
+            <armorPenetration>48000</armorPenetration>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Psychickiller"]/projectile/armorPenetrationBase</xpath>
+          <value>
+            <armorPenetrationBase>200</armorPenetrationBase>
+          </value>
+        </li>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Psychickiller"]/projectile</xpath>
+          <value>
+            <armorPenetrationSharp>200</armorPenetrationSharp>
+          </value>
+        </li>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Psychickiller"]/projectile</xpath>
+          <value>
+            <armorPenetrationBlunt>10</armorPenetrationBlunt>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Psychickiller"]/modExtensions/li/multiexplosions/li[damageDef="KT_Psychickiller"]/armorPenetration</xpath>
+          <value>
+            <armorPenetration>200</armorPenetration>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Eden_I"]/projectile/armorPenetrationBase</xpath>
+          <value>
+            <armorPenetrationBase>250</armorPenetrationBase>
+          </value>
+        </li>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Eden_I"]/projectile</xpath>
+          <value>
+            <armorPenetrationSharp>250</armorPenetrationSharp>
+          </value>
+        </li>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Eden_I"]/projectile</xpath>
+          <value>
+            <armorPenetrationBlunt>600</armorPenetrationBlunt>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Eden_I"]/modExtensions/li/multiexplosions/li[damageDef="KTBomb_EMPTY_50P"]/armorPenetration</xpath>
+          <value>
+            <armorPenetration>250</armorPenetration>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Eden_II"]/projectile/armorPenetrationBase</xpath>
+          <value>
+            <armorPenetrationBase>210</armorPenetrationBase>
+          </value>
+        </li>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Eden_II"]/projectile</xpath>
+          <value>
+            <armorPenetrationSharp>210</armorPenetrationSharp>
+          </value>
+        </li>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Eden_II"]/projectile</xpath>
+          <value>
+            <armorPenetrationBlunt>400</armorPenetrationBlunt>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Eden_II"]/modExtensions/li/multiexplosions/li[damageDef="KTBomb_EMPTY_10P"]/armorPenetration</xpath>
+          <value>
+            <armorPenetration>210</armorPenetration>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Eden_III"]/projectile/armorPenetrationBase</xpath>
+          <value>
+            <armorPenetrationBase>180</armorPenetrationBase>
+          </value>
+        </li>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Eden_III"]/projectile</xpath>
+          <value>
+            <armorPenetrationSharp>180</armorPenetrationSharp>
+          </value>
+        </li>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Eden_III"]/projectile</xpath>
+          <value>
+            <armorPenetrationBlunt>320</armorPenetrationBlunt>
+          </value>
+        </li>
+        <li Class="PatchOperationReplace">
+          <xpath>Defs/ThingDef[defName="Bullet_Orbital_missile_Eden_III"]/modExtensions/li/multiexplosions/li[damageDef="KTBomb_EMPTY"]/armorPenetration</xpath>
+          <value>
+            <armorPenetration>180</armorPenetration>
+          </value>
+        </li>
+      </operations>
+    </match>
+  </Operation>
+</Patch>
