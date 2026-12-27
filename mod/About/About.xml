@@ -5,7 +5,7 @@
   <packageId>rimdev.ufhi.ce17</packageId>
   <modVersion>0.1.0</modVersion>
   <supportedVersions><li>1.7</li></supportedVersions>
-  <description>联合重工与 Combat Extended 的 1.7 开发版。首批四把激光武器、电浆和磁轨武器沿用原生发射与弹体效果，支持指定手持武器的 CE 供弹。</description>
+  <description>RimWorld 1.7 联合重工与 Combat Extended 兼容补丁。覆盖指定手持武器、炮塔、机械体、装备、近战与护盾。供弹武器共用 CE 实物弹药，保留联合重工原生弹体与效果。另含 UFPC 和龙骑兵的部分兼容修复。请置于本体和已启用的拓展之后，停用旧版同类补丁。</description>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>
@@ -33,5 +33,7 @@
     <li>DiZhuan.SRALib</li>
     <li>KindSeal.LOL</li>
     <li>CETeam.CombatExtended</li>
+    <li>Kindseal.UFPC</li>
+    <li>KindSeal.MobileDragoon</li>
   </loadAfter>
 </ModMetaData>
