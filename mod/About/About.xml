@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>联合重工 × CE · 1.7 开发版</name>
+  <author>RimDev</author>
+  <packageId>rimdev.ufhi.ce17</packageId>
+  <modVersion>0.1.0</modVersion>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  <description>联合重工与 Combat Extended 的 1.7 开发版。首批四把激光武器、电浆和磁轨武器沿用原生发射与弹体效果，支持指定手持武器的 CE 供弹。</description>
+  <modDependencies>
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>DiZhuan.SRALib</packageId>
+      <displayName>SRALib</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3565275325</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>KindSeal.LOL</packageId>
+      <displayName>联合重工-UF Heavy Industries</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3555662938</steamWorkshopUrl>
+    </li>
+    <li>
+      <packageId>CETeam.CombatExtended</packageId>
+      <displayName>Combat Extended</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2890901044</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>DiZhuan.SRALib</li>
+    <li>KindSeal.LOL</li>
+    <li>CETeam.CombatExtended</li>
+  </loadAfter>
+</ModMetaData>
