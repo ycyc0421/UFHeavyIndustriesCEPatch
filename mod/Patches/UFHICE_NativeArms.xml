@@ -1,0 +1,625 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Patch>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Pistol"]/statBases</xpath>
+    <value>
+      <Bulk>2</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Pistol"]/verbs/li/range</xpath>
+    <value>
+      <range>26</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Pistol"]/comps</xpath>
+    <value>
+      <li Class="UFHICE.NativeArms.Magazine">
+        <ammoSet>UFHICE_Set_KT_Pistol</ammoSet>
+        <magazineSize>60</magazineSize>
+        <reloadTime>3</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Pistol"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Pistol"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>60</armorPenetrationSharp>
+      <armorPenetrationBlunt>14</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Pistol"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>60</armorPenetrationBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Pistol"]/projectile/damageAmountBase</xpath>
+    <value>
+      <damageAmountBase>14</damageAmountBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SMG"]/statBases</xpath>
+    <value>
+      <Bulk>3</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_SMG"]/verbs/li/range</xpath>
+    <value>
+      <range>32</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SMG"]/comps</xpath>
+    <value>
+      <li Class="UFHICE.NativeArms.Magazine">
+        <ammoSet>UFHICE_Set_KT_SMG</ammoSet>
+        <magazineSize>90</magazineSize>
+        <reloadTime>3.5</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_SMG"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_SMG"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>60</armorPenetrationSharp>
+      <armorPenetrationBlunt>14</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_SMG"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>60</armorPenetrationBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_SMG"]/projectile/damageAmountBase</xpath>
+    <value>
+      <damageAmountBase>10</damageAmountBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_HSMG"]/statBases</xpath>
+    <value>
+      <Bulk>4</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_HSMG"]/verbs/li/range</xpath>
+    <value>
+      <range>34</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_HSMG"]/comps</xpath>
+    <value>
+      <li Class="UFHICE.NativeArms.Magazine">
+        <ammoSet>UFHICE_Set_KT_HSMG</ammoSet>
+        <magazineSize>75</magazineSize>
+        <reloadTime>4</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_HSMG"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_HSMG"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>75</armorPenetrationSharp>
+      <armorPenetrationBlunt>20</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_HSMG"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>75</armorPenetrationBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_HSMG"]/projectile/damageAmountBase</xpath>
+    <value>
+      <damageAmountBase>19</damageAmountBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_AR"]/statBases</xpath>
+    <value>
+      <Bulk>6</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_AR"]/verbs/li/range</xpath>
+    <value>
+      <range>55</range>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_AR"]/comps</xpath>
+    <value>
+      <li Class="UFHICE.NativeArms.Magazine">
+        <ammoSet>UFHICE_Set_KT_AR</ammoSet>
+        <magazineSize>90</magazineSize>
+        <reloadTime>4</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_AR"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_AR"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>90</armorPenetrationSharp>
+      <armorPenetrationBlunt>18</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_AR"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>90</armorPenetrationBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_AR"]/projectile/damageAmountBase</xpath>
+    <value>
+      <damageAmountBase>21</damageAmountBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Plasma_Pistol"]/statBases</xpath>
+    <value>
+      <Bulk>4</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Plasma_Pistol"]/comps</xpath>
+    <value>
+      <li Class="UFHICE.NativeArms.Magazine">
+        <ammoSet>UFHICE_Set_KT_Plasma_Pistol</ammoSet>
+        <magazineSize>12</magazineSize>
+        <reloadTime>3</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Plasma_Pistol"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Plasma_Pistol"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>100</armorPenetrationSharp>
+      <armorPenetrationBlunt>60</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Plasma_Pistol"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>100</armorPenetrationBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Plasmagun"]/statBases</xpath>
+    <value>
+      <Bulk>8</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Plasmagun"]/comps</xpath>
+    <value>
+      <li Class="UFHICE.NativeArms.Magazine">
+        <ammoSet>UFHICE_Set_KT_Plasmagun</ammoSet>
+        <magazineSize>24</magazineSize>
+        <reloadTime>4</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Plasmagun"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Plasmagun"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>140</armorPenetrationSharp>
+      <armorPenetrationBlunt>40</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Plasmagun"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>140</armorPenetrationBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Splitter_Gun"]/statBases</xpath>
+    <value>
+      <Bulk>12</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Splitter_Gun"]/comps</xpath>
+    <value>
+      <li Class="UFHICE.NativeArms.Magazine">
+        <ammoSet>UFHICE_Set_KT_Splitter_Gun</ammoSet>
+        <magazineSize>4</magazineSize>
+        <reloadTime>5</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_Splitter_Gun"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_Splitter_Gun"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>150</armorPenetrationSharp>
+      <armorPenetrationBlunt>120</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_Splitter_Gun"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>150</armorPenetrationBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_HPLASMA"]/statBases</xpath>
+    <value>
+      <Bulk>16</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_HPLASMA"]/comps</xpath>
+    <value>
+      <li Class="UFHICE.NativeArms.Magazine">
+        <ammoSet>UFHICE_Set_KT_HPLASMA</ammoSet>
+        <magazineSize>90</magazineSize>
+        <reloadTime>5</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_HPLASMA_Bullet"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_HPLASMA_Bullet"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>85</armorPenetrationSharp>
+      <armorPenetrationBlunt>24</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_HPLASMA_Bullet"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>85</armorPenetrationBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_HPLASMA_Grenade"]/statBases</xpath>
+    <value>
+      <Bulk>16</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_HPLASMA_Grenade"]/comps</xpath>
+    <value>
+      <li Class="UFHICE.NativeArms.Magazine">
+        <ammoSet>UFHICE_Set_KT_HPLASMA_Grenade</ammoSet>
+        <magazineSize>6</magazineSize>
+        <reloadTime>5</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_HPLASMA_Bullet_II"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_HPLASMA_Bullet_II"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>120</armorPenetrationSharp>
+      <armorPenetrationBlunt>80</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_HPLASMA_Bullet_II"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>120</armorPenetrationBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SealRailgun"]/statBases</xpath>
+    <value>
+      <Bulk>18</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_SealRailgun"]/comps</xpath>
+    <value>
+      <li Class="UFHICE.NativeArms.Magazine">
+        <ammoSet>UFHICE_Set_KT_SealRailgun</ammoSet>
+        <magazineSize>6</magazineSize>
+        <reloadTime>5</reloadTime>
+      </li>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_SealRailgun"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_SealRailgun"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>1000</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_SealRailgun"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>1000</armorPenetrationBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Analnail"]/statBases</xpath>
+    <value>
+      <Bulk>24</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="Bullet_ElectromagneticCannon"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_ElectromagneticCannon"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>1000</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_ElectromagneticCannon"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>1000</armorPenetrationBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_BIO_CATGIRL_Grenadelauncher"]/statBases</xpath>
+    <value>
+      <Bulk>12</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_BIO_CATGIRL_Grenadelauncher"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_BIO_CATGIRL_Grenadelauncher"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>120</armorPenetrationSharp>
+      <armorPenetrationBlunt>90</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_BIO_CATGIRL_Grenadelauncher"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>120</armorPenetrationBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_BIO_CATGIRL_Railgun"]/statBases</xpath>
+    <value>
+      <Bulk>14</Bulk>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_BIO_CATGIRL_Railgun"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_BIO_CATGIRL_Railgun"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>200</armorPenetrationSharp>
+      <armorPenetrationBlunt>160</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_BIO_CATGIRL_Railgun"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>200</armorPenetrationBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="Bullet_KTPLASMAAC"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KTPLASMAAC"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>95</armorPenetrationSharp>
+      <armorPenetrationBlunt>32</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KTPLASMAAC"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>95</armorPenetrationBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="Bullet_KTPLASMACANNON"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KTPLASMACANNON"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>100</armorPenetrationSharp>
+      <armorPenetrationBlunt>160</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KTPLASMACANNON"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>100</armorPenetrationBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="Bullet_KTRAILAUTOGUN"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KTRAILAUTOGUN"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>150</armorPenetrationSharp>
+      <armorPenetrationBlunt>260</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KTRAILAUTOGUN"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>150</armorPenetrationBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="Bullet_KTRAILGUN"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KTRAILGUN"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>200</armorPenetrationSharp>
+      <armorPenetrationBlunt>400</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KTRAILGUN"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>200</armorPenetrationBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="Bullet_KTMEGARAILCANNON"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="Bullet_KTMEGARAILCANNON"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>0</armorPenetrationSharp>
+      <armorPenetrationBlunt>1000</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KTMEGARAILCANNON"]/projectile/armorPenetrationBase</xpath>
+    <value>
+      <armorPenetrationBase>1000</armorPenetrationBase>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Plasma_Pistol"]/modExtensions/li[@Class="SRA.MultiExplosiveExtension"]/multiexplosions/li[damageDef="KTBLUEBomb"]/armorPenetration</xpath>
+    <value>
+      <armorPenetration>100</armorPenetration>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Plasmagun"]/modExtensions/li[@Class="SRA.MultiExplosiveExtension"]/multiexplosions/li[damageDef="KTBLUEBomb"]/armorPenetration</xpath>
+    <value>
+      <armorPenetration>140</armorPenetration>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_Splitter_Gun"]/modExtensions/li[@Class="SRA.MultiExplosiveExtension"]/multiexplosions/li[damageDef="KTBLUEBomb"]/armorPenetration</xpath>
+    <value>
+      <armorPenetration>150</armorPenetration>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_Splitter_Gun_bulletLaunches"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_Splitter_Gun_bulletLaunches"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>120</armorPenetrationSharp>
+      <armorPenetrationBlunt>80</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_Splitter_Gun_bulletLaunches"]/modExtensions/li[@Class="SRA.MultiExplosiveExtension"]/multiexplosions/li[damageDef="KTBLUEBomb"]/armorPenetration</xpath>
+    <value>
+      <armorPenetration>120</armorPenetration>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_HPLASMA_Bullet_II"]/modExtensions/li[@Class="SRA.MultiExplosiveExtension"]/multiexplosions/li[damageDef="KTBLUEBomb"]/armorPenetration</xpath>
+    <value>
+      <armorPenetration>120</armorPenetration>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationAttributeSet">
+    <xpath>Defs/ThingDef[defName="KT_HPLASMA_Bullet_II_bulletLaunches"]/projectile</xpath>
+    <attribute>Class</attribute>
+    <value>UFHICE.NativeArms.NativeShot</value>
+  </Operation>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/ThingDef[defName="KT_HPLASMA_Bullet_II_bulletLaunches"]/projectile</xpath>
+    <value>
+      <armorPenetrationSharp>80</armorPenetrationSharp>
+      <armorPenetrationBlunt>50</armorPenetrationBlunt>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_HPLASMA_Bullet_II_bulletLaunches"]/modExtensions/li[@Class="SRA.MultiExplosiveExtension"]/multiexplosions/li[damageDef="KTBLUEBomb"]/armorPenetration</xpath>
+    <value>
+      <armorPenetration>80</armorPenetration>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="KT_Bullet_BIO_CATGIRL_Grenadelauncher"]/modExtensions/li[@Class="SRA.MultiExplosiveExtension"]/multiexplosions/li[damageDef="KTBLUEBomb"]/armorPenetration</xpath>
+    <value>
+      <armorPenetration>120</armorPenetration>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ThingDef[defName="Bullet_KTPLASMACANNON"]/modExtensions/li[@Class="SRA.MultiExplosiveExtension"]/multiexplosions/li[damageDef="KTBLUEBomb"]/armorPenetration</xpath>
+    <value>
+      <armorPenetration>100</armorPenetration>
+    </value>
+  </Operation>
+</Patch>

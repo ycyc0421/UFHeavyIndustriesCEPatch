@@ -1,0 +1,73 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Defs>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHICE_Set_KT_Pistol</defName>
+    <label>laser charge pack</label>
+    <ammoTypes>
+      <Ammo_LaserChargePack>Bullet_KT_Pistol</Ammo_LaserChargePack>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHICE_Set_KT_SMG</defName>
+    <label>laser charge pack</label>
+    <ammoTypes>
+      <Ammo_LaserChargePack>Bullet_KT_SMG</Ammo_LaserChargePack>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHICE_Set_KT_HSMG</defName>
+    <label>laser charge pack</label>
+    <ammoTypes>
+      <Ammo_LaserChargePack>Bullet_KT_HSMG</Ammo_LaserChargePack>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHICE_Set_KT_AR</defName>
+    <label>laser charge pack</label>
+    <ammoTypes>
+      <Ammo_LaserChargePack>Bullet_KT_AR</Ammo_LaserChargePack>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHICE_Set_KT_Plasma_Pistol</defName>
+    <label>plasma pistol cell</label>
+    <ammoTypes>
+      <Ammo_PlasmaCellPistol>Bullet_KT_Plasma_Pistol</Ammo_PlasmaCellPistol>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHICE_Set_KT_Plasmagun</defName>
+    <label>plasma rifle cell</label>
+    <ammoTypes>
+      <Ammo_PlasmaCellRifle>Bullet_KT_Plasmagun</Ammo_PlasmaCellRifle>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHICE_Set_KT_Splitter_Gun</defName>
+    <label>heavy plasma cell</label>
+    <ammoTypes>
+      <Ammo_PlasmaCellHeavy>KT_Bullet_Splitter_Gun</Ammo_PlasmaCellHeavy>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHICE_Set_KT_HPLASMA</defName>
+    <label>plasma rifle cell</label>
+    <ammoTypes>
+      <Ammo_PlasmaCellRifle>KT_HPLASMA_Bullet</Ammo_PlasmaCellRifle>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHICE_Set_KT_HPLASMA_Grenade</defName>
+    <label>heavy plasma cell</label>
+    <ammoTypes>
+      <Ammo_PlasmaCellHeavy>KT_HPLASMA_Bullet_II</Ammo_PlasmaCellHeavy>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+  <CombatExtended.AmmoSetDef>
+    <defName>UFHICE_Set_KT_SealRailgun</defName>
+    <label>8 mm railgun sabot</label>
+    <ammoTypes>
+      <Ammo_8mmRailgun_Sabot>KT_Bullet_SealRailgun</Ammo_8mmRailgun_Sabot>
+    </ammoTypes>
+  </CombatExtended.AmmoSetDef>
+</Defs>

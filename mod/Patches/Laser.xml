@@ -1,0 +1,14 @@
+<Patch>
+  <Operation Class="PatchOperationTest">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_Pistol" and thingClass="SRA.Projectile_BeamWithEffect"]/modExtensions/li[@Class="SRA.Projectile_BeamWithEffect_Extension"]/impactEffecter</xpath>
+  </Operation>
+  <Operation Class="PatchOperationTest">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_SMG" and thingClass="SRA.Projectile_BeamWithEffect"]/modExtensions/li[@Class="SRA.Projectile_BeamWithEffect_Extension"]/impactEffecter</xpath>
+  </Operation>
+  <Operation Class="PatchOperationTest">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_HSMG" and thingClass="SRA.Projectile_BeamWithEffect"]/modExtensions/li[@Class="SRA.Projectile_BeamWithEffect_Extension"]/impactEffecter</xpath>
+  </Operation>
+  <Operation Class="PatchOperationTest">
+    <xpath>Defs/ThingDef[defName="Bullet_KT_AR" and thingClass="SRA.Projectile_BeamWithEffect"]/modExtensions/li[@Class="SRA.Projectile_BeamWithEffect_Extension"]/impactEffecter</xpath>
+  </Operation>
+</Patch>
