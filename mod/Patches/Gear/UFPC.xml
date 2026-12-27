@@ -1,0 +1,548 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Patch>
+  <Operation Class="PatchOperationSequence">
+    <operations>
+      <li Class="PatchOperationSequence" MayRequire="kindseal.ufpc">
+        <operations>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ManeuverDef[defName="UFC_Melee_AOE_III" or defName="UFC_Melee_SA_AOE" or defName="UFC_Melee_SA_AOE_BIG"][requiredCapacity=defName]/verb[verbClass="SRA.Verb_MeleeAttackDamage_AOE"][not(@Class) or @Class="VerbProperties" or @Class="Verse.VerbProperties"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ManeuverDef[defName="UFC_Melee_AOE_III" or defName="UFC_Melee_SA_AOE" or defName="UFC_Melee_SA_AOE_BIG"][requiredCapacity=defName]/verb[verbClass="SRA.Verb_MeleeAttackDamage_AOE"][not(@Class) or @Class="VerbProperties" or @Class="Verse.VerbProperties"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.VerbPropertiesCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ManeuverDef[defName="UFC_Melee_AOE_III" or defName="UFC_Melee_SA_AOE" or defName="UFC_Melee_SA_AOE_BIG"][requiredCapacity=defName]/verb[@Class="CombatExtended.VerbPropertiesCE" and verbClass="SRA.Verb_MeleeAttackDamage_AOE"]/verbClass</xpath>
+            <match Class="PatchOperationReplace">
+              <xpath>Defs/ManeuverDef[defName="UFC_Melee_AOE_III" or defName="UFC_Melee_SA_AOE" or defName="UFC_Melee_SA_AOE_BIG"][requiredCapacity=defName]/verb[@Class="CombatExtended.VerbPropertiesCE" and verbClass="SRA.Verb_MeleeAttackDamage_AOE"]/verbClass</xpath>
+              <value>
+                <verbClass>UFHI.Gear.Verb_MeleeAreaCE</verbClass>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_sword"]/tools/li[capacities/li="UFC_Melee_AOE_III"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_sword"]/tools/li[capacities/li="UFC_Melee_AOE_III"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_sword"]/tools/li[capacities/li="UFC_Melee_AOE_III"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_sword"]/tools/li[capacities/li="UFC_Melee_AOE_III"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>125</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_sword"]/tools/li[capacities/li="UFC_Melee_AOE_III"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_sword"]/tools/li[capacities/li="UFC_Melee_AOE_III"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>80</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Shotgunaxe"]/tools/li[capacities/li="KT_Melee_AOE_II"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_Shotgunaxe"]/tools/li[capacities/li="KT_Melee_AOE_II"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Shotgunaxe"]/tools/li[capacities/li="KT_Melee_AOE_II"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_Shotgunaxe"]/tools/li[capacities/li="KT_Melee_AOE_II"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>125</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Shotgunaxe"]/tools/li[capacities/li="KT_Melee_AOE_II"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_Shotgunaxe"]/tools/li[capacities/li="KT_Melee_AOE_II"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>80</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_sword" or defName="UFC_Shotgunaxe"]/tools/li[capacities/li="KT_Melee_AOE"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_sword" or defName="UFC_Shotgunaxe"]/tools/li[capacities/li="KT_Melee_AOE"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_sword" or defName="UFC_Shotgunaxe"]/tools/li[capacities/li="KT_Melee_AOE"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_sword" or defName="UFC_Shotgunaxe"]/tools/li[capacities/li="KT_Melee_AOE"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>125</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_sword" or defName="UFC_Shotgunaxe"]/tools/li[capacities/li="KT_Melee_AOE"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_sword" or defName="UFC_Shotgunaxe"]/tools/li[capacities/li="KT_Melee_AOE"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>72</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Shotgunaxe_black"]/tools/li[capacities/li="UFC_Melee_SA_AOE_BIG" and power=350][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_Shotgunaxe_black"]/tools/li[capacities/li="UFC_Melee_SA_AOE_BIG" and power=350][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Shotgunaxe_black"]/tools/li[capacities/li="UFC_Melee_SA_AOE_BIG" and power=350][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_Shotgunaxe_black"]/tools/li[capacities/li="UFC_Melee_SA_AOE_BIG" and power=350][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>125</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Shotgunaxe_black"]/tools/li[capacities/li="UFC_Melee_SA_AOE_BIG" and power=350][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_Shotgunaxe_black"]/tools/li[capacities/li="UFC_Melee_SA_AOE_BIG" and power=350][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>95</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Shotgunaxe_black"]/tools/li[capacities/li="UFC_Melee_SA_AOE_BIG" and power=220][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_Shotgunaxe_black"]/tools/li[capacities/li="UFC_Melee_SA_AOE_BIG" and power=220][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Shotgunaxe_black"]/tools/li[capacities/li="UFC_Melee_SA_AOE_BIG" and power=220][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_Shotgunaxe_black"]/tools/li[capacities/li="UFC_Melee_SA_AOE_BIG" and power=220][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>125</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Shotgunaxe_black"]/tools/li[capacities/li="UFC_Melee_SA_AOE_BIG" and power=220][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_Shotgunaxe_black"]/tools/li[capacities/li="UFC_Melee_SA_AOE_BIG" and power=220][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>80</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_Mugirl"]/tools/li[capacities/li="UFC_Melee_AOE_III"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_Mugirl"]/tools/li[capacities/li="UFC_Melee_AOE_III"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_Mugirl"]/tools/li[capacities/li="UFC_Melee_AOE_III"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_Mugirl"]/tools/li[capacities/li="UFC_Melee_AOE_III"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>375</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_Mugirl"]/tools/li[capacities/li="UFC_Melee_AOE_III"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_Mugirl"]/tools/li[capacities/li="UFC_Melee_AOE_III"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>190</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_Mugirl_Heavycannon"]/tools/li[capacities/li="UFC_Melee_AOE_III"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_Mugirl_Heavycannon"]/tools/li[capacities/li="UFC_Melee_AOE_III"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_Mugirl_Heavycannon"]/tools/li[capacities/li="UFC_Melee_AOE_III"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_Mugirl_Heavycannon"]/tools/li[capacities/li="UFC_Melee_AOE_III"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>560</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_Mugirl_Heavycannon"]/tools/li[capacities/li="UFC_Melee_AOE_III"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_Mugirl_Heavycannon"]/tools/li[capacities/li="UFC_Melee_AOE_III"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>270</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_Mugirl_Heavycannon"]/tools/li[capacities/li="KT_Melee_AOE"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_Mugirl_Heavycannon"]/tools/li[capacities/li="KT_Melee_AOE"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_Mugirl_Heavycannon"]/tools/li[capacities/li="KT_Melee_AOE"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_Mugirl_Heavycannon"]/tools/li[capacities/li="KT_Melee_AOE"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>560</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_Mugirl_Heavycannon"]/tools/li[capacities/li="KT_Melee_AOE"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_Mugirl_Heavycannon"]/tools/li[capacities/li="KT_Melee_AOE"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>245</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Revolver"]/tools/li[capacities/li="Cut"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_Revolver"]/tools/li[capacities/li="Cut"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Revolver"]/tools/li[capacities/li="Cut"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_Revolver"]/tools/li[capacities/li="Cut"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>60</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Revolver"]/tools/li[capacities/li="Cut"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_Revolver"]/tools/li[capacities/li="Cut"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>12</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Stunbaton"]/tools/li[capacities/li="Blunt"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_Stunbaton"]/tools/li[capacities/li="Blunt"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Stunbaton"]/tools/li[capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_Stunbaton"]/tools/li[capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>0</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Stunbaton"]/tools/li[capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_Stunbaton"]/tools/li[capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>220</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_SMG" or defName="UFC_AR" or defName="UFC_Flamethrower"]/tools/li[label="stock" and capacities/li="Blunt"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_SMG" or defName="UFC_AR" or defName="UFC_Flamethrower"]/tools/li[label="stock" and capacities/li="Blunt"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_SMG" or defName="UFC_AR" or defName="UFC_Flamethrower"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_SMG" or defName="UFC_AR" or defName="UFC_Flamethrower"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>0</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_SMG" or defName="UFC_AR" or defName="UFC_Flamethrower"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_SMG" or defName="UFC_AR" or defName="UFC_Flamethrower"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>8</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_SMG" or defName="UFC_AR" or defName="UFC_Flamethrower"]/tools/li[label="barrel" and capacities/li="Poke"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_SMG" or defName="UFC_AR" or defName="UFC_Flamethrower"]/tools/li[label="barrel" and capacities/li="Poke"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_SMG" or defName="UFC_AR" or defName="UFC_Flamethrower"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_SMG" or defName="UFC_AR" or defName="UFC_Flamethrower"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>0</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_SMG" or defName="UFC_AR" or defName="UFC_Flamethrower"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_SMG" or defName="UFC_AR" or defName="UFC_Flamethrower"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>5</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Shotgun" or defName="UFC_Railgun"]/tools/li[label="stock" and capacities/li="Blunt"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_Shotgun" or defName="UFC_Railgun"]/tools/li[label="stock" and capacities/li="Blunt"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Shotgun" or defName="UFC_Railgun"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_Shotgun" or defName="UFC_Railgun"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>0</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Shotgun" or defName="UFC_Railgun"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_Shotgun" or defName="UFC_Railgun"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>10</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Shotgun" or defName="UFC_Railgun"]/tools/li[label="barrel" and capacities/li="Poke"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_Shotgun" or defName="UFC_Railgun"]/tools/li[label="barrel" and capacities/li="Poke"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Shotgun" or defName="UFC_Railgun"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_Shotgun" or defName="UFC_Railgun"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>0</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Shotgun" or defName="UFC_Railgun"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_Shotgun" or defName="UFC_Railgun"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>6</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_HMG" or defName="UFC_GrenadeLauncher" or defName="UFC_GrenadeLauncher_GAS" or defName="UFC_GrenadeLauncher_EMP" or defName="UFC_GrenadeLauncher_FLAME" or defName="UFC_GrenadeLauncher_Narcotic"]/tools/li[label="stock" and capacities/li="Blunt"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_HMG" or defName="UFC_GrenadeLauncher" or defName="UFC_GrenadeLauncher_GAS" or defName="UFC_GrenadeLauncher_EMP" or defName="UFC_GrenadeLauncher_FLAME" or defName="UFC_GrenadeLauncher_Narcotic"]/tools/li[label="stock" and capacities/li="Blunt"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_HMG" or defName="UFC_GrenadeLauncher" or defName="UFC_GrenadeLauncher_GAS" or defName="UFC_GrenadeLauncher_EMP" or defName="UFC_GrenadeLauncher_FLAME" or defName="UFC_GrenadeLauncher_Narcotic"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_HMG" or defName="UFC_GrenadeLauncher" or defName="UFC_GrenadeLauncher_GAS" or defName="UFC_GrenadeLauncher_EMP" or defName="UFC_GrenadeLauncher_FLAME" or defName="UFC_GrenadeLauncher_Narcotic"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>0</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_HMG" or defName="UFC_GrenadeLauncher" or defName="UFC_GrenadeLauncher_GAS" or defName="UFC_GrenadeLauncher_EMP" or defName="UFC_GrenadeLauncher_FLAME" or defName="UFC_GrenadeLauncher_Narcotic"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_HMG" or defName="UFC_GrenadeLauncher" or defName="UFC_GrenadeLauncher_GAS" or defName="UFC_GrenadeLauncher_EMP" or defName="UFC_GrenadeLauncher_FLAME" or defName="UFC_GrenadeLauncher_Narcotic"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>12</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_HMG" or defName="UFC_GrenadeLauncher" or defName="UFC_GrenadeLauncher_GAS" or defName="UFC_GrenadeLauncher_EMP" or defName="UFC_GrenadeLauncher_FLAME" or defName="UFC_GrenadeLauncher_Narcotic"]/tools/li[label="barrel" and capacities/li="Poke"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_HMG" or defName="UFC_GrenadeLauncher" or defName="UFC_GrenadeLauncher_GAS" or defName="UFC_GrenadeLauncher_EMP" or defName="UFC_GrenadeLauncher_FLAME" or defName="UFC_GrenadeLauncher_Narcotic"]/tools/li[label="barrel" and capacities/li="Poke"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_HMG" or defName="UFC_GrenadeLauncher" or defName="UFC_GrenadeLauncher_GAS" or defName="UFC_GrenadeLauncher_EMP" or defName="UFC_GrenadeLauncher_FLAME" or defName="UFC_GrenadeLauncher_Narcotic"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_HMG" or defName="UFC_GrenadeLauncher" or defName="UFC_GrenadeLauncher_GAS" or defName="UFC_GrenadeLauncher_EMP" or defName="UFC_GrenadeLauncher_FLAME" or defName="UFC_GrenadeLauncher_Narcotic"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>0</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_HMG" or defName="UFC_GrenadeLauncher" or defName="UFC_GrenadeLauncher_GAS" or defName="UFC_GrenadeLauncher_EMP" or defName="UFC_GrenadeLauncher_FLAME" or defName="UFC_GrenadeLauncher_Narcotic"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_HMG" or defName="UFC_GrenadeLauncher" or defName="UFC_GrenadeLauncher_GAS" or defName="UFC_GrenadeLauncher_EMP" or defName="UFC_GrenadeLauncher_FLAME" or defName="UFC_GrenadeLauncher_Narcotic"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>8</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Missile"]/tools/li[label="stock" and capacities/li="Blunt"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_Missile"]/tools/li[label="stock" and capacities/li="Blunt"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Missile"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_Missile"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>0</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Missile"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_Missile"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>5</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Missile"]/tools/li[label="barrel" and capacities/li="Poke"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_Missile"]/tools/li[label="barrel" and capacities/li="Poke"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Missile"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_Missile"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>0</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_Missile"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_Missile"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>10</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_AC" or defName="UFC_BIO_CATGIRL_Laser"]/tools/li[label="stock" and capacities/li="Blunt"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_AC" or defName="UFC_BIO_CATGIRL_Laser"]/tools/li[label="stock" and capacities/li="Blunt"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_AC" or defName="UFC_BIO_CATGIRL_Laser"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_AC" or defName="UFC_BIO_CATGIRL_Laser"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>0</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_AC" or defName="UFC_BIO_CATGIRL_Laser"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_AC" or defName="UFC_BIO_CATGIRL_Laser"]/tools/li[label="stock" and capacities/li="Blunt"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>45</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_AC" or defName="UFC_BIO_CATGIRL_Laser"]/tools/li[label="barrel" and capacities/li="Poke"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_AC" or defName="UFC_BIO_CATGIRL_Laser"]/tools/li[label="barrel" and capacities/li="Poke"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_AC" or defName="UFC_BIO_CATGIRL_Laser"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_AC" or defName="UFC_BIO_CATGIRL_Laser"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>0</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_AC" or defName="UFC_BIO_CATGIRL_Laser"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="UFC_BIO_CATGIRL_AC" or defName="UFC_BIO_CATGIRL_Laser"]/tools/li[label="barrel" and capacities/li="Poke"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>30</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+        </operations>
+      </li>
+    </operations>
+  </Operation>
+</Patch>

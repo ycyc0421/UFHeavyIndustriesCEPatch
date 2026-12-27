@@ -1,0 +1,109 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Patch>
+  <Operation Class="PatchOperationSequence">
+    <operations>
+      <li Class="PatchOperationSequence" MayRequire="kindseal.mobiledragoon,aoba.deadmanswitch.mobiledragoon,aoba.exosuit.framework">
+        <operations>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="KTMD_25MMAC" or defName="KTMD_ENERGYSword"]/tools/li[capacities/li="KT_Melee_AOE_II"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="KTMD_25MMAC" or defName="KTMD_ENERGYSword"]/tools/li[capacities/li="KT_Melee_AOE_II"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="KTMD_25MMAC" or defName="KTMD_ENERGYSword"]/tools/li[capacities/li="KT_Melee_AOE_II"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="KTMD_25MMAC" or defName="KTMD_ENERGYSword"]/tools/li[capacities/li="KT_Melee_AOE_II"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>95</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="KTMD_25MMAC" or defName="KTMD_ENERGYSword"]/tools/li[capacities/li="KT_Melee_AOE_II"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="KTMD_25MMAC" or defName="KTMD_ENERGYSword"]/tools/li[capacities/li="KT_Melee_AOE_II"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>48</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="KTMD_25MMAC"]/tools/li[capacities/li="Cut"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="KTMD_25MMAC"]/tools/li[capacities/li="Cut"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="KTMD_25MMAC"]/tools/li[capacities/li="Cut"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="KTMD_25MMAC"]/tools/li[capacities/li="Cut"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>42</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="KTMD_25MMAC"]/tools/li[capacities/li="Cut"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="KTMD_25MMAC"]/tools/li[capacities/li="Cut"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>18</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="KTMD_ENERGYSword"]/tools/li[capacities/li="WG_HeavySweep"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+            <match Class="PatchOperationAttributeSet">
+              <xpath>Defs/ThingDef[defName="KTMD_ENERGYSword"]/tools/li[capacities/li="WG_HeavySweep"][not(@Class) or @Class="Tool" or @Class="Verse.Tool"]</xpath>
+              <attribute>Class</attribute>
+              <value>CombatExtended.ToolCE</value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="KTMD_ENERGYSword"]/tools/li[capacities/li="WG_HeavySweep"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="KTMD_ENERGYSword"]/tools/li[capacities/li="WG_HeavySweep"][@Class="CombatExtended.ToolCE" and not(armorPenetrationSharp)]</xpath>
+              <value>
+                <armorPenetrationSharp>68</armorPenetrationSharp>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="KTMD_ENERGYSword"]/tools/li[capacities/li="WG_HeavySweep"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="KTMD_ENERGYSword"]/tools/li[capacities/li="WG_HeavySweep"][@Class="CombatExtended.ToolCE" and not(armorPenetrationBlunt)]</xpath>
+              <value>
+                <armorPenetrationBlunt>34</armorPenetrationBlunt>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="KTMD_ENERGYSword"]/comps/li[@Class="Exosuit.CompProperties_MeleeSweep" and damageDef="Cut"]/armorPenetration[number(.)=0.9]</xpath>
+            <match Class="PatchOperationReplace">
+              <xpath>Defs/ThingDef[defName="KTMD_ENERGYSword"]/comps/li[@Class="Exosuit.CompProperties_MeleeSweep" and damageDef="Cut"]/armorPenetration[number(.)=0.9]</xpath>
+              <value>
+                <armorPenetration>55</armorPenetration>
+              </value>
+            </match>
+          </li>
+          <li Class="PatchOperationConditional">
+            <xpath>Defs/ThingDef[defName="KT_Apparel_PE2_Core" and @ParentName="DMS_ModuleApparelCore"]/comps[not(li/compClass="CompEquippable" or li/compClass="Verse.CompEquippable" or li/compClass="UFHI.Gear.CompFrameMelee")]</xpath>
+            <match Class="PatchOperationAdd">
+              <xpath>Defs/ThingDef[defName="KT_Apparel_PE2_Core" and @ParentName="DMS_ModuleApparelCore"]/comps[not(li/compClass="CompEquippable" or li/compClass="Verse.CompEquippable" or li/compClass="UFHI.Gear.CompFrameMelee")]</xpath>
+              <value>
+                <li>
+                  <compClass>UFHI.Gear.CompFrameMelee</compClass>
+                </li>
+              </value>
+            </match>
+          </li>
+        </operations>
+      </li>
+    </operations>
+  </Operation>
+</Patch>
