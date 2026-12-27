@@ -1,0 +1,34 @@
+weapon KT_Pistol Bullet_KT_Pistol
+weapon KT_SMG Bullet_KT_SMG
+weapon KT_HSMG Bullet_KT_HSMG
+weapon KT_AR Bullet_KT_AR
+weapon KT_LMG Bullet_KT_HMG
+weapon KT_HMG Bullet_KT_HMG
+weapon KT_SealRailgun KT_Bullet_SealRailgun
+weapon KT_Tranquilizer Bullet_KT_Tranquilizer
+melee KT_Sword
+melee KT_Energy_sword
+gear KT_Powerarmor Proj_120mm Proj_plasmabullet
+gear KT_helmet
+gear KT_SK_Powerarmor
+gear KT_SK_helmet
+gear KT_HeavyShield
+gear TurbojetBackpack_Armed
+turret KTMACHINEGUN Gun_KTMACHINEGUN Bullet_KTMACHINEGUN
+turret KTLASERTURRET Gun_KTLASERTURRET Bullet_KTLASERTURRET
+turret KTBEAMCANNON Gun_KTBEAMCANNON Bullet_KTBEAMCANNON
+turret KTRAILGUN Gun_KTRAILGUN Bullet_KTRAILGUN
+turret KTEMPMORTAR Gun_KTEMPMORTAR KTEMPMORTAR_BULLET
+special KT_SPEAR Bullet_KT_SPEAR
+special KT_Splitter_Gun KT_Bullet_Splitter_Gun
+special KT_Plasma_Pistol Bullet_KT_Plasma_Pistol
+special KT_101Rifle KT_Bullet_101Rifle
+special KT_Analnail Bullet_ElectromagneticCannon
+ability Ability_BezierMissileLaunch_II Projectile_BezierMissile
+ability KT_FlyOver_Bomber_Attack
+shield KTShieldGeneratorBullets
+shield KTShieldGeneratorMortar
+shield KT_ATFieldGenerator
+shield DeflectorShieldController
+shield DeflectorShieldGenerator
+shield DeflectorShieldProjector
