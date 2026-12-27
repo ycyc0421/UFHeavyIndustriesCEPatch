@@ -24,13 +24,15 @@ def save(folder, report):
     tmp.replace(folder / "summary.json")
 
 
-def run(fd, mode):
+def run(fd, mode, options=None):
     guard.setup()
     guard.idle(fd)
     if mode == "check":
         return 0
     if mode in (*live.SEQUENCE, "suite"):
         live.authorize(mode)
+    if mode == "matrix-run":
+        live.authorize("matrix")
     runs = QA / "runs"
     runs.mkdir(exist_ok=True)
     if runs.is_symlink():
@@ -48,7 +50,10 @@ def run(fd, mode):
         report["source_checks"] = dict(native_links=NATIVE, mech_races=list(MECHS), mixed_tool_counts=MIXED)
         with TemporaryDirectory(dir=out, prefix="work-") as directory:
             temp = Path(directory)
-            if mode == "prepare":
+            if options is not None:
+                import matrix
+                matrix.execute(fd, temp, out, options, report)
+            elif mode == "prepare":
                 import offline
                 offline.prepare(fd, temp, out, report)
             elif mode == "selftest":
@@ -65,24 +70,37 @@ def run(fd, mode):
             offline.duplicate(fd, out)
             report["checks"].append("locked after work removal")
         guard.check_cancel()
-        report["result"] = {"prepare": "COMPILED_OFFLINE", "selftest": "OFFLINE_OK"}.get(
-            mode, "AUTOMATED_CHECKS_OK_REVIEW_DELTAS")
-        return 0
+        report["result"] = {"prepare": "COMPILED_OFFLINE", "selftest": "OFFLINE_OK",
+                            "matrix-prepare": "COMPILED_OFFLINE", "matrix-selftest": "OFFLINE_OK",
+                            "matrix-run": "PAIRED"}.get(mode, "AUTOMATED_CHECKS_OK_REVIEW_DELTAS")
     except Exception as exc:
         report["failure"] = f"{type(exc).__name__}: {exc}"
         raise
     finally:
         report["finished"] = utc()
         report["clean"] = not any(out.glob("work-*"))
+        if mode == "matrix-run" and "selection" in report:
+            import matrix_results
+            try:
+                matrix_results.write(out, report)
+            except Exception as exc:
+                report.update(result="FAILED", report_error=str(exc))
+                save(out, report)
+                raise
         for name, phase in report.get("phases", {}).items():
             phase["clean"] = report["clean"]
             save(out / name, phase)
         save(out, report)
         print(report["result"], out / "summary.json", flush=True)
+    return int(report["result"] in ("FAILED", "INCOMPLETE", "FINDINGS"))
 
 
 def main():
+    if sys.argv[1:2] == ["matrix"]:
+        import matrix
+        return matrix.main(sys.argv[2:], run)
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.epilog = "Weapon selection and offline analysis: qa/run.py matrix --help"
     parser.add_argument("mode", choices=("status", "check", "selftest", "prepare", *live.SEQUENCE, "suite"),
                         default="status", nargs="?", help="all live modes are locked pending release")
     mode = parser.parse_args().mode
