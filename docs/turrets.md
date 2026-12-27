@@ -1,6 +1,6 @@
 # 联合重工 1.7 × CE 炮塔
 
-2026-12-27。依据工作区 UFHI 1.7、Combat Extended 17.8.0.0 及对应 CE-source、游戏 1.7.5041 rev1065 和 SRALib 1.7。已做源码与程序集静态核对、独立编译和离线 XML 验证。游戏加载、Harmony 实际挂接、战斗与存读档待独立测试。
+2026-12-27。依据工作区 UFHI 1.7、Combat Extended 17.8.0.0 及对应 CE-source、游戏 1.7.5041 rev1065 和 SRALib 1.7。已做源码与程序集静态核对、独立编译和离线 XML 验证。下文矩阵数据来自修复前的现有记录，新版挂接和实战待独立复测。
 
 ## 主枪供弹
 
@@ -54,6 +54,16 @@ SRA 的 Verb_ShootWithOffset 和 Verb_ShootSustained 执行原射击。可用性
 
 ProjectileCE_HeightFuse.Tick 在 base.Tick 返回后仍会检查引信。风灵调用 CE 完全拦截后，仅在确认该高度引信弹已销毁时清除 armed，并把 LastPos 收到 ExactPosition。CE 已将 landed 设为真，后续位置重合，上一高度大于起爆高度和当前高度小于等于起爆高度两个条件互斥。这样风灵可独立处理销毁后的残余检查，整包中 HeightFuseAirBurst 由 Shields 挂接。未照满的弹体仍由 CE 判定自然空爆。
 
+### “Solar Flare” 快子光矛附火
+
+玩家 17 项环境 Player.log 第 1627、1652、1675 行分别记录 Fire52155、Fire52682、Fire52706 传入空地图，堆栈覆盖首发和后续扫射。UFHI 1.7 的 KT_Turret_Tachyon_Lances 使用 KT_TurretGun_Tachyon_Lances 和 SRA.Verb_SRAShootBeam。原定义每轮 60 步，每步伤害 4000，附火和地面起火概率各 0.85，火势 0.55–0.85。
+
+SRALib 1.7 的 HitCell 在伤害前检查 Spawned。ApplyDamage 在 IL_00ff 结算主伤、IL_0118 结算附伤，随后 IL_011f 仍用原目标调用 TryApplyBeamFire。Pawn.Kill 可在此期间让 Pawn 离图并转入尸体容器，原 Pawn 的 Map 为空，Destroyed 仍可为假。原版 CanEverAttachFire 允许这类可燃对象通过。TryAttachFire 先 AttachTo，再用目标自身的 Map 调 GenSpawn.Spawn。日志能确认空地图进入该调用，具体目标和离图原因未记录。
+
+NativeImpacts.BeamFire 仅替换 TryApplyBeamFire 内 IL_005f 的 TryAttachFire 调用。SRA 已抽取附火概率和火势，传入的施放者为 caster。仅当施放者为 KT_Turret_Tachyon_Lances 且目标已离图或 Map 为空时返回。合法附火按原参数调用 FireUtility.TryAttachFire。地面分支用 caster.Map，仍可在墙体摧毁后点火。采矿分支在附火前返回。
+
+修复前的 [脆靶基线](../qa/runs/20261227T070250Z-matrix-run-dvdxttd_/batch-0001/baseline.log#L25435) 和 [补丁记录](../qa/runs/20261227T070250Z-matrix-run-dvdxttd_/batch-0001/patched.log#L26757) 各 3 次完成 60 步、命中人靶、销毁 5 靶。每次都有 5 次移除后点火检查，postFireCalls 与 groundCalls 均为 3–5，六次的 detachedCalls 和 nullMap 均为 0。玩家报错的离图附火路径仍需专项覆盖。
+
 ## 洲际攻击
 
 三座炮均保留 Comp_HNGT_GlobalBallisticAttack、WorldObject_GlobalAttackDevice、HighOrbitAttack 及其 TryLaunchRealProjectile。跨图按钮、选图、起射表现、飞行、落点和终端弹由 SRA 驱动。以下数字取自 UFHI XML。
@@ -65,6 +75,13 @@ ProjectileCE_HeightFuse.Tick 在 base.Tick 返回后仍会检查引信。风灵�
 | Turret_TripletTurbolasers | 18 / 18 | 20 | Bullet_TripletTurbolasers_II |
 
 510 mm 主仓 60，每高级零部件补 2。SRA 会先查齐射总量，远程每发又自行扣 1，Verse.Verb.TryCastNextBurstShot 成功后还会按 consumeFuelPerShot 扣 1。桥接仅在该炮的单发耗量为 1 时取消 SRA 逐发扣量，保留 SRA 整轮检查及 Verse 的逐发检查、成功扣量。质量投射器主仓 10，每高级零部件补 1，远程由 SRA 扣 1。本地最小射程 499、最大 500，沿用上游限制。涡轮激光炮按 UFHI 洲际激光炮归类，电力供能，本地三发。其弹体含 PlasmaBlast，本模块仅接收原爆炸危险度，弹体、伤害值和电浆伤害定义均沿用上游。
+
+质量投射器的上游说明限定跨图使用，Gun_KT_Massdriver 未设置 consumeFuelPerShot，Verse 默认值为 0。本图 BaseTryCastShot 以 requireLoadedAmmo=false 调用 TryConsumeEquipmentShots，跳过远程燃料组件。跨图 TryCastRemoteArtilleryFakeShot 传入 1、true，SRA 取得燃料组件并扣 1。两条路径与已有对照一致，沿用上游规则。
+
+| 矩阵路径 | 基线燃料 | 补丁燃料 | 两侧结果 |
+| --- | --- | --- | --- |
+| 500 格本图极限射道 | [10→10](../qa/runs/20261227T072151Z-matrix-run-nkirewp1/batch-0001/baseline.log#L26287) | [10→10](../qa/runs/20261227T072151Z-matrix-run-nkirewp1/batch-0001/patched.log#L27768) | 1 枚 Bullet_KT_Massdriver，主墙 300 伤害 |
+| 跨图打击 | [10→9](../qa/runs/20261227T062952Z-matrix-run-kqgmclgr/batch-0004/baseline.log#L25727) | [10→9](../qa/runs/20261227T062952Z-matrix-run-kqgmclgr/batch-0004/patched.log#L26980) | 本地展示 1 次、抵达 1 次、目标图 Bullet_KT_Massdriver_II 1 枚 |
 
 ## 穿甲与偏转
 
@@ -98,15 +115,38 @@ KT_Weapon_Adjustment 的 DoingList 扫描到本模块 21 把 KT_weapon 炮枪，
 
 ## 静态验证
 
-在仓库根目录执行 `python3 modules/Turrets/build.py`，以 .NET 10 Roslyn 编译本目录 C#，引用 game、upstream/CombatExtended、UFHI 1.7 的 KT_Weapon_Adjustment 及本机工坊的 Harmony、SRALib。输出 `mod/Assemblies/UFHI.Turrets.dll`。独立编译通过。静态检查覆盖 SRA 与 CE 的挂接方法、原生护甲调用、ADS 局部变量类型、引信回调、设置扫描和洲际链路。
+在仓库根目录执行 `python3 -B modules/Turrets/check_sra.py` 可只读检查工坊 SRALib 1.7。脚本用 ilspycmd 读取 IL，打印输入 SHA-256，逐个核对声明类型、实例方法参数和方法体内对应静态调用的完整签名与次数。`python3 -B modules/Turrets/build.py` 及整包 `tools/build.sh --all` 的 Turrets 步骤在编译前自动执行这项检查。通过后由 .NET 10 Roslyn 编译本目录 C#，引用 game、upstream/CombatExtended、UFHI 1.7 的 KT_Weapon_Adjustment 及工坊 Harmony、SRALib，输出 `mod/Assemblies/UFHI.Turrets.dll`。
 
-首轮加载记录中 b76b6f58 版在 Bootstrap.PatchAll 阶段中断，Turrets 已登记 17 条，缺少 NativeShot。对应 Harmony 3.0.0.0-rc.11 的 PatchTools.GetPatchMethod 会按名称回退查找 Prepare，导致射击前缀提前接收到空的 Verb。改名 BeforeCastShot 后，程序集内按名称命中的辅助回调只有 LaserAds.TargetMethods 与 TurretSettings.TargetMethod。按编译产物的特性和动态目标展开，预期 Turrets 在 27 个方法上登记 32 条挂钩，含 15 个前缀、11 个后缀、5 个转译器和 1 个终结器。实际登记数待复测。
+### SRALib 调用点与模块顺序
+
+发行版 SRALib SHA-256 为 `3dcefd59598971b33af3ca49e1fe62dc66be725bf66ce400a0a406180b6b74db`。以下偏移用于定位，检查依据为调用签名和次数。
+
+| SRA 方法 | 原生调用 | 本版位置 | 预期次数 |
+| --- | --- | --- | ---: |
+| Verb_SRAShootBeam.TryApplyBeamFire | RimWorld.FireUtility.TryAttachFire | IL_005f | 1 |
+| DamageWorker_AddInjury_NoDamageFactor.ApplyDamageToPart | Verse.ArmorUtility.GetPostArmorDamage | IL_0058 | 1 |
+
+Harmony 应用补丁时，BeamFire 和 SpecialArmor 分别先检查传入的整段 IL。SraCalls.RequireSingle 在匹配为零或多处时抛出 InvalidOperationException，包含目标方法、模块名、MVID、预期调用和实测次数。原版静态方法签名解析失败时抛出 MissingMethodException。可用离线检查结果与报错的目标方法和版本比对，再查先执行的转译器是否改写了调用点。
+
+附火仅替换原指令的操作数。护甲路径中 Turrets 以 Priority.First 且显式先于 Arms 执行，匹配本模块的爆炸或光矛时进入 CE。NativeArms 的猫娘磁轨弹和 Gear 的 UFC_SA_cut 近战各有独立条件，Gear 仅在该伤害定义存在时启用。三个分支都将入口标签移到条件判断，保留七个原参数及下一个分支所需的原版调用。命中分支后跳过其余判断，未命中时由 Priority.Last 的 Arms 接管，依来源走 CE 或回到原版护甲。检查次数以每个转译器收到的 IL 为准。
+
+本次源码复核以 Roslyn 在内存独立编译 Turrets，并静态核对上述四模块的分支、优先级和回退路径。对两处发行版 IL 文本分别移除、复制调用、改成取函数指针、改变调用签名和改变外层方法签名，离线检查均拒绝，单独移动偏移通过。当前修订待统一重编及实机复测。
+
+首轮加载记录中 b76b6f58 版在 Bootstrap.PatchAll 阶段中断，Turrets 已登记 17 条，缺少 NativeShot。对应 Harmony 3.0.0.0-rc.11 的 PatchTools.GetPatchMethod 会按名称回退查找 Prepare，导致射击前缀提前接收到空的 Verb。改名 BeforeCastShot 后，程序集内按名称命中的辅助回调只有 LaserAds.TargetMethods 与 TurretSettings.TargetMethod。矩阵 b9a17c4d 版实际登记 32 条。此次增加 BeamFire 后，静态预期为 28 个方法、33 条挂钩，含 15 个前缀、11 个后缀、6 个转译器和 1 个终结器。
 
 离线将 1.7 防御建筑目录和本模块 AmmoSet 合并，以 xmllint 验证每条 XPath 的命中数并在内存应用补丁。标准与通用模式分别通过 88 和 98 项操作。核对了 30 组建筑与内置枪、15 个单主仓及耗量整除、13 组弹药及 CE 制作配方、39 个专用属性、原 Verb 与扩展、默认和多段穿甲、三条世界对象及终端弹引用。该检查覆盖原始 XML，游戏继承解析、运行时加载及联动效果待验。
 
 ## 独立测试场景
 
+### 附火与跨图消耗回归
+
+1. 确认 TryApplyBeamFire 上仅有一条 Turrets 的 BeamFire 转译器。让光矛首发和后续扫射分别命中会留下尸体的可燃敌人，在路径和终点各布置多名。用调试器在 AttachBeamFire 记录目标 Spawned、Destroyed 和 Map。至少捕获一次已抽中附火且目标 Map 为空的调用，确认该次在 AttachTo 前返回，后续扫射完成，日志无空地图生成 Fire。
+2. 以能承受一跳的在图可燃人靶作阳性对照，确认抽中附火后原 API 收到同一目标、火势和施放者。另测 1 HP 木墙摧毁后地面起火、矿物产出、60 步扫射伤害与光效。对照其他 SRA 光束，检查附火按原参数执行。
+3. 质量投射器用 10、1、0 单位燃料分别走跨图按钮，记录起射、余量、世界对象及终端弹。成功应扣 1，空仓应拒绝。另在已清理的 500 格射道复核本图单发与上表一致，记录两侧余量。
+
 ### 启动与首发回归
+
+分别核对 core11 和 full17 下的 ApplyDamageToPart。选用同一 SRA 伤害工人处理的炮塔爆炸、快子光矛、猫娘磁轨终爆、Arms 弹体和四模块均未认领的伤害作对照，full17 加测 UFC_SA_cut。按每次到达护甲调用的部位记录分支和结算次数，检查对应分支只结算一次、其余来源能进入原版回退。
 
 1. 单独加载 Turrets 和整包加载时均核对 Bootstrap 初始化、设置同步及信息卡。按 owner `rimdev.ufhi.ce17.turrets` 统计挂钩。NativeShot 应有 5 条，SRA.Verb_ShootWithOffset.TryCastShot 上的 BeforeCastShot 和 Fired 各一次，另有 Available、ShotgunCost 和 RemoteFuel。
 2. 对比主炮单射、持续射击、霰弹齐射与同轴射击。检查主仓只在原方法执行且成功时扣 1 或 6，失去视线、装填中、弹数不足、其他前缀跳过原方法及副仓射击时主仓零扣弹。
